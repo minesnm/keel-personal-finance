@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keel &middot; personal finance (demo)</title><meta name="description" content="Keel is a private, local-first personal finance app: net worth, investments, spending and where your growth came from. This demo uses made-up data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238ccaf5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233683d2%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22gl%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.5%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url(%23bg)%22%2F%3E%3Crect%20x%3D%221.5%22%20y%3D%221.5%22%20width%3D%2261%22%20height%3D%2261%22%20rx%3D%2213.5%22%20fill%3D%22url(%23gl)%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.35%22%2F%3E%3Crect%20x%3D%2211%22%20y%3D%2237%22%20width%3D%2212%22%20height%3D%2215%22%20rx%3D%224%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.78%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2225%22%20width%3D%2212%22%20height%3D%2215%22%20rx%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2241%22%20y%3D%2211%22%20width%3D%2212%22%20height%3D%2217%22%20rx%3D%224%22%20fill%3D%22%23f592b0%22%2F%3E%3C%2Fsvg%3E">
+<style>
+/* Liquid Glass on white: a white page with a few very faint colour glows behind frosted, translucent
+   cards (the glass needs something behind it to catch). Colours keep one meaning each: blue = what you
+   have / receive (sky), pink = money going out (rose), grey = what you put in. All text meets 4.5:1. */
+:root {
+  color-scheme: light;
+  --page: #ffffff; --surface: rgba(255,255,255,0.62); --elevated: rgba(255,255,255,0.92); --sunk: rgba(118,118,128,0.08);
+  --text: #1d1d1f; --text-2: #3a3a3c; --muted: #6e6e73;            /* muted: 5.1:1 on white */
+  --grid: rgba(0,0,0,0.06); --axis: rgba(0,0,0,0.14); --border: rgba(0,0,0,0.06); --seg: rgba(118,118,128,0.12);
+  --accent: #0066cc; --accent-tint: rgba(0,102,204,0.10); --btn: #0071e3;
+  --s1: #6aaee8; --s2: #ee8fa8; --neutral: #8e8e93; --f1: #6aaee8; --f2: #1baf7a;
+  --up: #1a7f37; --down: #d70015; --warn-bg: rgba(255,214,140,0.45); --input: rgba(255,255,255,0.8);
+  --g-pay: #6aaee8; --g-other: #eda100; --g-etf: #1baf7a; --g-int: #4a3aa7;
+  --t-blue: rgba(42,120,214,0.12); --i-blue: #2468c4; --t-green: rgba(27,175,122,0.14); --i-green: #15805a; --t-violet: rgba(90,73,192,0.12); --i-violet: #5545b8;
+  --t-peach: rgba(238,143,168,0.2); --i-peach: #b2456a; --t-sun: rgba(237,161,0,0.16); --i-sun: #8f6200; --t-teal: rgba(18,128,122,0.13); --i-teal: #0f7a74;
+  --t-rose: rgba(184,50,90,0.12); --i-rose: #b02f56;
+  /* glass */
+  --glass-blur: blur(28px) saturate(185%);
+  --rim: rgba(255,255,255,0.9); --rim-edge: rgba(0,0,0,0.06);
+  --shadow: 0 1px 1px rgba(0,0,0,0.02), 0 10px 36px rgba(20,40,80,0.08);
+  --glass-shine: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0) 42%);
+  --glow-1: rgba(80,150,255,0.16); --glow-2: rgba(238,143,168,0.14); --glow-3: rgba(60,210,170,0.12); --glow-4: rgba(160,120,255,0.10);
+  --r-card: 26px; --r-tile: 22px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0c0c0e; --surface: rgba(44,44,48,0.52); --elevated: rgba(52,52,56,0.92); --sunk: rgba(255,255,255,0.06);
+    --text: #f5f5f7; --text-2: #d1d1d6; --muted: #a1a1a6;
+    --grid: rgba(255,255,255,0.07); --axis: rgba(255,255,255,0.16); --border: rgba(255,255,255,0.08); --seg: rgba(255,255,255,0.08);
+    --accent: #4da3ff; --accent-tint: rgba(77,163,255,0.16); --btn: #0071e3;
+    --s1: #4f93d4; --s2: #cf6988; --neutral: #8e8e93; --f1: #4f93d4; --f2: #199e70;
+    --up: #30d158; --down: #ff6961; --warn-bg: rgba(160,110,20,0.35); --input: rgba(255,255,255,0.06);
+    --g-pay: #4f93d4; --g-other: #c98500; --g-etf: #199e70; --g-int: #9085e9;
+    --t-blue: rgba(57,135,229,0.2); --i-blue: #8cbcf7; --t-green: rgba(25,158,112,0.2); --i-green: #6ad6ab; --t-violet: rgba(144,133,233,0.22); --i-violet: #bdb5f5;
+    --t-peach: rgba(207,105,136,0.24); --i-peach: #f4a3bb; --t-sun: rgba(201,133,0,0.22); --i-sun: #ecc15e; --t-teal: rgba(18,128,122,0.25); --i-teal: #6ad3cc;
+    --t-rose: rgba(184,50,90,0.24); --i-rose: #f394b0;
+    --rim: rgba(255,255,255,0.14); --rim-edge: rgba(255,255,255,0.05);
+    --shadow: 0 10px 36px rgba(0,0,0,0.45);
+    --glass-shine: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0) 40%);
+    --glow-1: rgba(60,120,255,0.20); --glow-2: rgba(207,105,136,0.14); --glow-3: rgba(40,200,160,0.12); --glow-4: rgba(150,100,255,0.14);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0c0c0e; --surface: rgba(44,44,48,0.52); --elevated: rgba(52,52,56,0.92); --sunk: rgba(255,255,255,0.06);
+  --text: #f5f5f7; --text-2: #d1d1d6; --muted: #a1a1a6;
+  --grid: rgba(255,255,255,0.07); --axis: rgba(255,255,255,0.16); --border: rgba(255,255,255,0.08); --seg: rgba(255,255,255,0.08);
+  --accent: #4da3ff; --accent-tint: rgba(77,163,255,0.16); --btn: #0071e3;
+  --s1: #4f93d4; --s2: #cf6988; --neutral: #8e8e93; --f1: #4f93d4; --f2: #199e70;
+  --up: #30d158; --down: #ff6961; --warn-bg: rgba(160,110,20,0.35); --input: rgba(255,255,255,0.06);
+  --g-pay: #4f93d4; --g-other: #c98500; --g-etf: #199e70; --g-int: #9085e9;
+  --t-blue: rgba(57,135,229,0.2); --i-blue: #8cbcf7; --t-green: rgba(25,158,112,0.2); --i-green: #6ad6ab; --t-violet: rgba(144,133,233,0.22); --i-violet: #bdb5f5;
+  --t-peach: rgba(207,105,136,0.24); --i-peach: #f4a3bb; --t-sun: rgba(201,133,0,0.22); --i-sun: #ecc15e; --t-teal: rgba(18,128,122,0.25); --i-teal: #6ad3cc;
+  --t-rose: rgba(184,50,90,0.24); --i-rose: #f394b0;
+  --rim: rgba(255,255,255,0.14); --rim-edge: rgba(255,255,255,0.05);
+  --shadow: 0 10px 36px rgba(0,0,0,0.45);
+  --glass-shine: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0) 40%);
+  --glow-1: rgba(60,120,255,0.20); --glow-2: rgba(207,105,136,0.14); --glow-3: rgba(40,200,160,0.12); --glow-4: rgba(150,100,255,0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--text);
+  font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, .hero, .tile .value, .brand { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.up { color: var(--up); } .down { color: var(--down); }
+[hidden] { display: none !important; }
+
+/* window layout: sidebar + content */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { padding: 22px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 3px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; padding: 4px 10px 22px; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 10px; min-height: 44px; border: 0; border-radius: 14px; background: transparent; color: var(--text-2); font: inherit; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
+.nav-item .ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--tint); color: var(--ink); }
+.nav-item svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item:hover { background: var(--seg); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+.nav-sep { flex: 1; }
+[data-tone="blue"] { --tint: var(--t-blue); --ink: var(--i-blue); } [data-tone="green"] { --tint: var(--t-green); --ink: var(--i-green); }
+[data-tone="violet"] { --tint: var(--t-violet); --ink: var(--i-violet); } [data-tone="peach"] { --tint: var(--t-peach); --ink: var(--i-peach); }
+[data-tone="sun"] { --tint: var(--t-sun); --ink: var(--i-sun); } [data-tone="teal"] { --tint: var(--t-teal); --ink: var(--i-teal); }
+[data-tone="rose"] { --tint: var(--t-rose); --ink: var(--i-rose); }
+.content { padding: 30px 40px 72px; width: 100%; max-width: 1180px; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; min-height: 40px; }
+.page-head h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.page-head .lede-line { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.toolbar { display: flex; gap: 8px; align-items: center; position: relative; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); color: var(--text-2); font-size: 13px; white-space: nowrap; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); }
+.chip.stale .dot { background: #e0a100; }
+.banner { background: var(--warn-bg); border-radius: 14px; padding: 12px 16px; font-size: 14px; margin-bottom: 16px; display: none; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { z-index: 5; height: auto; flex-direction: row; overflow-x: auto; padding: 10px 12px; gap: 4px; background: var(--page); border-bottom: 1px solid var(--border); }
+  .brand, .nav-sep { display: none; }
+  .nav-item { width: auto; white-space: nowrap; flex: none; min-height: 40px; }
+  .content { padding: 20px 16px 56px; }
+  .page-head h1 { font-size: 26px; }
+}
+
+/* cards and figures */
+.card { background: var(--surface); border-radius: var(--r-card); padding: 24px; margin-bottom: 18px; box-shadow: var(--shadow); }
+h2 { font-size: 18px; font-weight: 650; margin: 0 0 14px; letter-spacing: -0.01em; }
+.card-title { display: flex; align-items: center; gap: 8px; }
+.card-title h2 { margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.tile { background: var(--surface); border: 0; border-radius: var(--r-tile); padding: 16px 18px; box-shadow: var(--shadow); text-align: left; font: inherit; color: inherit; min-height: 0; display: flex; gap: 12px; align-items: flex-start; }
+.tile .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--tint); color: var(--ink); }
+.tile .ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+button.tile { cursor: pointer; width: 100%; }
+button.tile:hover { transform: translateY(-1px); }
+.tile .label { color: var(--muted); font-size: 13px; font-weight: 500; }
+.tile .value { font-size: 23px; font-weight: 700; margin-top: 1px; letter-spacing: -0.015em; }
+.tile .note { color: var(--muted); font-size: 13px; margin-top: 1px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+
+/* overview: the net worth figure and its line (the app's signature) */
+.hero-card { padding: 26px 28px 18px; }
+.hero-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--muted); }
+.hero { font-size: 50px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin-top: 4px; }
+.hero-change { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 11px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--t-green); color: var(--up); }
+.hero-change.neg { background: var(--t-rose); color: var(--down); }
+.hero-change span { font-weight: 400; color: var(--text-2); }
+.stat-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.stat { background: var(--sunk); border-radius: 14px; padding: 9px 14px; min-width: 130px; }
+.stat .k { color: var(--muted); font-size: 12.5px; }
+.stat .v { font-weight: 650; font-size: 16px; }
+@media (max-width: 760px) { .hero { font-size: 38px; } }
+
+/* segmented control (time ranges) */
+.ranges { display: inline-flex; gap: 2px; padding: 3px; background: var(--seg); border-radius: 999px; flex-wrap: wrap; }
+.ranges button { border: 0; background: transparent; padding: 4px 12px; min-height: 28px; font-size: 13px; font-weight: 500; color: var(--text-2); border-radius: 999px; }
+.ranges button:hover { background: var(--seg); }
+.ranges button[aria-pressed="true"] { background: var(--elevated); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(70,45,20,0.14); }
+.ranges button:disabled { color: var(--muted); }
+
+/* charts */
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.chart-head h2 { margin: 0; }
+.period-note { color: var(--text-2); font-size: 14px; margin-top: 4px; }
+.chart-wrap { position: relative; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tick { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tooltip { position: absolute; pointer-events: none; background: var(--elevated); border-radius: 12px; padding: 9px 12px; font-size: 13px; box-shadow: 0 8px 24px rgba(40,25,10,0.18); white-space: nowrap; display: none; z-index: 2; }
+.tooltip table td { padding: 1px 0; border: 0; font-size: 13px; }
+.tooltip table td + td { padding-left: 14px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.chart-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); margin-top: 10px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.line-key { width: 16px; height: 0; border-top: 2px solid; display: inline-block; }
+.sw { width: 12px; height: 12px; border-radius: 4px; flex: none; display: inline-block; }
+
+/* growth breakdown (a waterfall, one row per source) */
+.gw-sum { font-size: 15px; margin: 0 0 10px; }
+.gw-row { display: grid; grid-template-columns: minmax(170px, 260px) minmax(0, 1fr) minmax(100px, auto); gap: 6px 18px; align-items: center; padding: 11px 0; border-top: 1px solid var(--grid); }
+.gw-row:first-of-type { border-top: 0; }
+.gw-row.total { border-top: 1px solid var(--axis); }
+.gw-lbl { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.gw-lbl .sw { margin-top: 4px; }
+.gw-lbl small { display: block; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.gw-row.total .gw-lbl { font-weight: 650; }
+.gw-track { position: relative; height: 14px; }
+.gw-zero { position: absolute; top: -10px; bottom: -10px; width: 1px; background: var(--axis); }
+.gw-bar { position: absolute; top: 0; height: 14px; border-radius: 5px; min-width: 2px; }
+.gw-amt { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gw-amt small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+@media (max-width: 600px) {
+  .gw-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .gw-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* allocation */
+.alloc-bar { display: flex; gap: 3px; height: 26px; margin: 4px 0 12px; }
+.alloc-bar div { border-radius: 7px; }
+.legend-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--grid); }
+.legend-row:first-of-type { border-top: 0; }
+.legend-row .name { flex: 1; min-width: 0; }
+.legend-row .name small { display: block; color: var(--muted); font-size: 12.5px; }
+.legend-row .pct { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* tables */
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+td { padding: 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+td .sub { display: block; color: var(--muted); font-size: 12.5px; }
+.tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: var(--sunk); color: var(--text-2); }
+.subtable th, .subtable td { padding: 6px 8px; font-size: 13.5px; }
+details.fold { margin-top: 4px; }
+details.fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 650; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "Show"; font-size: 14px; font-weight: 500; color: var(--accent); }
+details.fold[open] > summary::after { content: "Hide"; }
+details.fold[open] > summary { margin-bottom: 12px; }
+
+/* controls */
+button { font: inherit; font-size: 14px; padding: 6px 16px; min-height: 34px; border-radius: 999px; border: 0; background: var(--sunk); color: var(--text); cursor: pointer; }
+button:hover { filter: brightness(0.97); }
+button.primary { background: var(--btn); color: #fff; font-weight: 600; }
+button.primary:hover { filter: brightness(1.08); }
+a.btn { display: inline-flex; align-items: center; padding: 6px 16px; min-height: 34px; border-radius: 999px; background: var(--sunk); color: var(--text); font-size: 14px; text-decoration: none; white-space: nowrap; }
+a.btn:hover { background: var(--seg); }
+.link-btn { background: none; padding: 2px 4px; min-height: 0; color: var(--accent); font-size: 13px; border-radius: 6px; }
+.link-btn:hover { text-decoration: underline; filter: none; }
+.info { display: inline-grid; place-items: center; width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sunk); color: var(--muted); font-size: 12px; font-weight: 700; font-family: Georgia, serif; font-style: italic; flex: none; }
+.info:hover { background: var(--accent-tint); color: var(--accent); filter: none; }
+label { display: block; font-size: 13px; font-weight: 500; color: var(--text-2); }
+input, select { width: 100%; margin-top: 5px; padding: 7px 12px; min-height: 38px; font: inherit; font-size: 15px; color: var(--text); background: var(--input); border: 1px solid var(--axis); border-radius: 12px; }
+input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.form .full { grid-column: 1 / -1; }
+.form.inline { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-items: end; }
+.hint { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+.msg { font-size: 14px; min-height: 1em; }
+
+/* sheets (dialogs), menu, toast */
+dialog { border: 0; padding: 0; border-radius: 22px; background: var(--surface); color: var(--text); width: min(520px, calc(100vw - 32px)); box-shadow: 0 24px 70px rgba(40,25,10,0.3); }
+dialog::backdrop { background: rgba(30,20,10,0.32); }
+.sheet { padding: 26px 26px 22px; }
+.sheet h2 { font-size: 20px; margin: 0 0 4px; }
+.sheet .lede { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+.sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 240px; background: var(--elevated); border-radius: 16px; box-shadow: 0 12px 32px rgba(40,25,10,0.2); padding: 6px; z-index: 20; }
+.menu button { display: block; width: 100%; text-align: left; background: transparent; padding: 7px 12px; border-radius: 10px; min-height: 32px; font-size: 14px; }
+.menu button:hover, .menu button:focus-visible { background: var(--btn); color: #fff; outline: none; filter: none; }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 5px 6px; }
+.menu .danger { color: var(--down); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 11px 18px; border-radius: 999px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); z-index: 50; max-width: calc(100vw - 32px); }
+
+/* accounts */
+.acct-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--grid); }
+.acct-row:first-child { border-top: 0; }
+.acct-row .name { flex: 1; min-width: 0; font-weight: 500; }
+.acct-row small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
+.acct-row .amt { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.acct-row .amt small { text-align: right; }
+.acct-total { display: flex; justify-content: space-between; padding: 14px 0 0; border-top: 1px solid var(--axis); font-weight: 650; }
+
+/* spending categories (pivot-style) */
+.cat-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr minmax(120px, auto); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+.cat-row:hover, .cat-row[aria-expanded="true"] { background: var(--sunk); }
+.cat-row .lbl-txt { font-size: 15px; }
+.cat-bar { height: 12px; background: var(--s2); border-radius: 0 5px 5px 0; min-width: 2px; }
+.cat-row.muted .cat-bar { background: var(--axis); }
+.cat-amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 15px; }
+.cat-amt small { color: var(--muted); font-size: 12.5px; margin-left: 6px; }
+.cat-detail { margin: 2px 0 10px 16px; padding: 2px 0 6px 12px; border-left: 2px solid var(--grid); }
+.cat-group { font-size: 13px; font-weight: 600; color: var(--muted); margin: 20px 10px 4px; }
+
+/* transactions list */
+.tx-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tx-filters input, .tx-filters select { width: auto; flex: 1 1 140px; margin: 0; }
+.tx-filters input[type=search] { flex: 3 1 240px; }
+#txl td { vertical-align: middle; }
+#txl td.who { white-space: normal; min-width: 220px; }
+.tx-name { background: none; padding: 0; min-height: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; border-radius: 4px; }
+.tx-name:hover { text-decoration: underline; filter: none; }
+.tx-detail td { background: var(--sunk); white-space: normal; font-size: 13.5px; }
+.tx-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 4px 0 8px; }
+.tx-detail dt { color: var(--muted); }
+.tx-detail dd { margin: 0; overflow-wrap: anywhere; }
+.st { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+
+/* sell calculator */
+.lbl { display: block; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.quick { display: flex; gap: 6px; margin-top: 5px; }
+.quick button { flex: 1; padding: 6px 0; min-height: 38px; }
+.tiles.mini { margin: 20px 0 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.tiles.mini .tile { padding: 14px 16px; box-shadow: none; background: var(--sunk); display: block; }
+.tiles.mini .value { font-size: 20px; }
+.calc-sentence { font-size: 15px; margin: 0 0 16px; }
+.card .two h3 { font-size: 14px; font-weight: 600; color: var(--text-2); margin: 0 0 6px; }
+
+/* help */
+.help-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.help-toc button { background: var(--surface); box-shadow: var(--shadow); font-weight: 500; }
+.help-sec, #h-growth { scroll-margin-top: 20px; }
+@media (max-width: 860px) { .help-sec, #h-growth { scroll-margin-top: 96px; } }
+.help-sec h2 { display: flex; align-items: center; gap: 12px; }
+.help-sec h2 .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--tint); color: var(--ink); flex: none; }
+.help-sec h2 .ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.help-sec h3 { font-size: 15.5px; font-weight: 650; margin: 18px 0 4px; }
+.help-sec p, .help-sec li { color: var(--text-2); text-wrap: pretty; }
+#page-help { max-width: 860px; }
+.help-sec code { display: block; margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: var(--sunk); font: 13px/1.5 Consolas, "Cascadia Mono", monospace; overflow-x: auto; white-space: nowrap; }
+.help-sec .link-btn { font-size: 13px; }
+.help-sec p { margin: 4px 0 8px; }
+.help-sec ol, .help-sec ul { margin: 4px 0 8px; padding-left: 22px; }
+.help-sec li { margin: 3px 0; }
+.help-sec .flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: var(--shadow); } }
+@media (prefers-reduced-motion: reduce) { .help-sec .flash { animation: none; } button.tile:hover { transform: none; } }
+
+/* ---- Liquid Glass ---- */
+/* the faint glows the glass sits on (fixed, behind everything) */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42vw 36vw at 8% 4%, var(--glow-1), transparent 70%),
+    radial-gradient(38vw 32vw at 96% 18%, var(--glow-2), transparent 70%),
+    radial-gradient(40vw 34vw at 70% 92%, var(--glow-3), transparent 70%),
+    radial-gradient(30vw 28vw at 18% 80%, var(--glow-4), transparent 70%); }
+/* frosted panels: translucent fill, blur of what's behind, a bright rim on top and a soft shadow */
+.card, .tile, .chip, .sidebar-panel, .help-toc button, .tooltip, .menu, dialog, .toast {
+  background: var(--glass-shine), var(--surface);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--rim-edge);
+  box-shadow: inset 0 1px 0 var(--rim), inset 0 0 0 0.5px rgba(255,255,255,0.25), var(--shadow);
+}
+.tooltip, .menu, dialog { background: var(--glass-shine), var(--elevated); }
+.toast { background: rgba(29,29,31,0.82); color: #fff; border-color: rgba(255,255,255,0.12); }
+.tiles.mini .tile { background: var(--sunk); box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.stat { background: var(--sunk); border: 1px solid transparent; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.stat:hover { background: var(--seg); filter: none; }
+/* sidebar: a floating glass panel */
+.sidebar { padding: 14px; }
+.sidebar-panel { height: 100%; border-radius: 28px; padding: 18px 12px; display: flex; flex-direction: column; gap: 3px; }
+.nav-item[aria-current="page"] { background: rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 var(--rim), 0 2px 10px rgba(20,40,80,0.10); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nav-item[aria-current="page"] { background: rgba(255,255,255,0.10); } }
+:root[data-theme="dark"] .nav-item[aria-current="page"] { background: rgba(255,255,255,0.10); }
+/* controls as glass capsules */
+.ranges { background: var(--seg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.ranges button[aria-pressed="true"] { background: var(--elevated); box-shadow: inset 0 1px 0 var(--rim), 0 2px 8px rgba(20,40,80,0.14); }
+button { background: var(--sunk); }
+button.primary { background: linear-gradient(180deg, #2a8bff, #0071e3); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 14px rgba(0,113,227,0.28); }
+input, select { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.hero-change { background: rgba(48,209,88,0.14); }
+.hero-change.neg { background: rgba(255,59,48,0.12); }
+.banner { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--rim-edge); }
+.demo-banner { background: color-mix(in srgb, var(--s1) 16%, var(--card-bg)); }
+.inv-tabs { margin: -6px 0 18px; }
+.inv-tabs button { padding: 6px 16px; min-height: 34px; font-size: 14px; }
+@media (max-width: 860px) {
+  .sidebar { padding: 8px 10px; background: transparent; border-bottom: 0; overflow: visible; }
+  .sidebar-panel { flex-direction: row; overflow-x: auto; border-radius: 22px; padding: 6px; gap: 4px; scrollbar-width: none; }
+  .sidebar-panel::-webkit-scrollbar { display: none; }
+}
+/* tiles and small chips: solid, no blur (glass on every small surface costs graphics performance) */
+/* Content stays solid and readable; glass is only for the controls and navigation floating above it
+   (sidebar / tab bar, chips, segmented controls, dialogs, menus, tooltips), as in Apple's Liquid Glass guidance. */
+.card, .tile { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card-bg); border-color: var(--border); box-shadow: var(--shadow); }
+:root { --card-bg: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --card-bg: #1f1f22; } }
+:root[data-theme="dark"] { --card-bg: #1f1f22; }
+/* targets of at least 24 x 24 px (WCAG 2.2), and nothing hidden under the sticky tab bar on small screens */
+.link-btn { min-height: 24px; padding: 2px 6px; }
+a.link-btn { display: inline-flex; align-items: center; }
+.tx-name { min-height: 24px; min-width: 24px; display: inline-flex; align-items: center; }
+.info { width: 24px; height: 24px; }
+@media (max-width: 860px) { html { scroll-padding-top: 96px; } }
+/* data health: notes for information stay folded away */
+details.health-notes { margin-top: 4px; }
+details.health-notes > summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 8px 0; list-style: none; }
+details.health-notes > summary::-webkit-details-marker { display: none; }
+/* data health */
+.health-row { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--grid); }
+.health-row:first-child { border-top: 0; }
+.health-row small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+.health-ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px; }
+.health-ic.warn { background: #c8102e; } .health-ic.ok { background: #1a7f37; } .health-ic.info { background: var(--muted); }
+.chip.busy .dot { background: var(--accent); animation: pulse 1s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 0.3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chip.busy .dot { animation: none; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* narrow screens: less important table columns step aside */
+@media (max-width: 640px) { th.opt, td.opt { display: none; } }
+.flow-table { margin-top: 12px; }
+@media (prefers-reduced-transparency: reduce) {
+  .chip, .sidebar-panel, .help-toc button, .tooltip, .menu, dialog, .ranges { background: var(--elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+</style>
+<!-- Made-up data for the demo (demo\demo-data.js) -->
+<script src="demo-data.js"></script>
+<!-- The money maths and the DEGIRO import, kept separate so they can be tested (tests\money.test.js) -->
+<script src="js/money.js"></script>
+<script src="js/degiro-import.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" aria-label="Sections"><div class="sidebar-panel">
+    <div class="brand" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><defs><linearGradient id="brand-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ccaf5"/><stop offset="1" stop-color="#3683d2"/></linearGradient><linearGradient id="brand-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#brand-bg)"/><rect x="1.5" y="1.5" width="61" height="61" rx="13.5" fill="url(#brand-gl)" stroke="#fff" stroke-opacity=".35"/><rect x="11" y="37" width="12" height="15" rx="4" fill="#fff" fill-opacity=".78"/><rect x="26" y="25" width="12" height="15" rx="4" fill="#fff"/><rect x="41" y="11" width="12" height="17" rx="4" fill="#f592b0"/></svg>
+      Keel
+    </div>
+    <button type="button" class="nav-item" data-page="overview" data-tone="blue"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg></span>Overview</button>
+    <button type="button" class="nav-item" data-page="investments" data-tone="green"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>Investments</button>
+    <button type="button" class="nav-item" data-page="spending" data-tone="peach"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg></span>Spending</button>
+    <button type="button" class="nav-item" data-page="transactions" data-tone="sun"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="0.8"/><circle cx="4.5" cy="12" r="0.8"/><circle cx="4.5" cy="18" r="0.8"/></svg></span>Transactions</button>
+    <button type="button" class="nav-item" data-page="accounts" data-tone="teal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><line x1="5.5" y1="10" x2="5.5" y2="17"/><line x1="10" y1="10" x2="10" y2="17"/><line x1="14" y1="10" x2="14" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="17"/><line x1="3" y1="20" x2="21" y2="20"/></svg></span>Accounts</button>
+    <div class="nav-sep"></div>
+    <button type="button" class="nav-item" data-open="dlg-settings" data-tone="blue"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>Settings</button>
+    <button type="button" class="nav-item" data-page="help" data-tone="violet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><circle cx="12" cy="17.2" r="0.6"/></svg></span>Help</button>
+  </div></nav>
+
+  <main class="content">
+    <div class="banner demo-banner" id="demo-banner" role="note"></div>
+    <div class="banner" id="banner" role="status"></div>
+    <div class="banner" id="bank-banner" role="status"></div>
+    <div class="banner" id="save-banner" role="alert"></div>
+
+    <!-- Overview -->
+    <section class="page" id="page-overview" aria-labelledby="h-overview">
+      <header class="page-head">
+        <div><h1 id="h-overview"><span id="greet">Hello</span></h1><div class="lede-line">Here's where your money stands.</div></div>
+        <div class="toolbar"><button type="button" class="chip" id="health-chip" data-goto="health" hidden></button><button type="button" class="chip" id="asof" data-help="updates"></button></div>
+      </header>
+      <div class="card hero-card">
+        <div class="hero-row">
+          <div>
+            <div class="eyebrow">Net worth</div>
+            <div class="hero" id="hero-value"></div>
+            <div id="hero-change"></div>
+          </div>
+          <div class="ranges" id="nw-ranges" role="group" aria-label="Period"></div>
+        </div>
+        <div class="chart-wrap" style="margin-top:18px">
+          <svg id="nw-chart" viewBox="0 0 1000 240" role="img" aria-label="Net worth over time"></svg>
+          <div class="tooltip" id="nw-tip"></div>
+        </div>
+        <div class="stat-row" id="hero-sub"></div>
+      </div>
+      <section class="card" aria-labelledby="h-growth">
+        <div class="chart-head">
+          <div><div class="card-title"><h2 id="h-growth">Where your growth came from</h2><button type="button" class="info" data-help="growth" aria-label="How this is worked out">i</button></div><div class="period-note" id="growth-note"></div></div>
+        </div>
+        <div id="growth"></div>
+      </section>
+      <div class="tiles" id="ov-tiles"></div>
+    </section>
+
+    <!-- Investments -->
+    <section class="page" id="page-investments" aria-labelledby="h-inv" hidden>
+      <header class="page-head"><div><h1 id="h-inv">Investments</h1><div class="lede-line">Your DEGIRO funds, priced every time you open the app.</div></div>
+        <div class="toolbar">
+          <button type="button" class="primary" data-open="dlg-trade">Add Trade…</button>
+          <button type="button" id="more-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" aria-label="More actions">•••</button>
+          <div class="menu" id="more-menu" role="menu" hidden>
+            <button type="button" role="menuitem" id="btn-degiro">Import DEGIRO Transactions…</button>
+            <button type="button" role="menuitem" data-open="dlg-cash">Update DEGIRO Cash…</button>
+            <button type="button" role="menuitem" data-open="dlg-funds">Funds…</button>
+          </div>
+          <input type="file" id="file-import" accept="application/json" hidden>
+          <input type="file" id="degiro-file" accept=".csv,text/csv" hidden>
+        </div>
+      </header>
+      <div class="ranges inv-tabs" id="inv-tabs" role="tablist" aria-label="Investments view"><button type="button" role="tab" data-inv="portfolio" aria-selected="true" aria-pressed="true">Portfolio</button><button type="button" role="tab" data-inv="sell" aria-selected="false" aria-pressed="false">What if I sell?</button></div>
+      <div id="inv-portfolio">
+      <section class="tiles" id="tiles"></section>
+      <section class="card">
+        <div class="chart-head">
+          <div><div class="card-title"><h2>What it's worth vs. what you put in</h2><button type="button" class="info" data-help="investments" aria-label="About investments">i</button></div><div class="period-note" id="period-note"></div></div>
+          <div class="ranges" id="ranges" role="group" aria-label="Period"></div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" viewBox="0 0 1000 340" role="img" aria-label="Portfolio value and money invested over time"></svg>
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+        <div class="chart-legend" id="chart-legend"></div>
+      </section>
+      <section class="card">
+        <h2>Positions</h2>
+        <div class="alloc-bar" id="alloc-bar" role="img"></div>
+        <div class="table-scroll"><table id="positions"></table></div>
+        <p class="hint" id="alloc-legend"></p>
+      </section>
+      <section class="card">
+        <details class="fold"><summary id="trades-title">Trades</summary>
+          <div class="table-scroll"><table id="transactions"></table></div>
+        </details>
+      </section>
+      </div>
+      <div id="inv-sell" hidden>
+      <section class="card">
+        <div class="card-title"><h2>What if I sell?</h2><button type="button" class="info" data-help="tax" aria-label="About the tax estimate">i</button></div>
+        <p class="period-note" style="margin:4px 0 16px">Spanish tax estimate for a Madrid resident.</p>
+        <form class="form inline" id="calc-form" onsubmit="return false">
+          <label>Fund<select id="calc-sym"></select></label>
+          <label>Amount to Sell (€)<input id="calc-amount" inputmode="decimal" value="10.000"></label>
+          <div><span class="lbl">Quick Pick</span>
+            <div class="quick" id="calc-quick"><button type="button" data-frac="0.25">25%</button><button type="button" data-frac="0.5">50%</button><button type="button" data-frac="1">All</button></div>
+          </div>
+          <label>Other Savings Income (€)<input id="calc-other" inputmode="decimal" placeholder="0"></label>
+        </form>
+        <div id="calc-out"></div>
+      </section>
+      </div>
+    </section>
+
+    <!-- Spending -->
+    <section class="page" id="page-spending" aria-labelledby="h-spend" hidden>
+      <header class="page-head"><div><h1 id="h-spend">Spending</h1><div class="lede-line">What comes in, what goes out, and where it goes.</div></div></header>
+      <section class="card">
+        <div class="chart-head">
+          <div><div class="card-title"><h2>Money in vs. out</h2><button type="button" class="info" data-help="spending" aria-label="What's counted">i</button></div><div class="period-note" id="flow-note"></div></div>
+          <div class="ranges" id="flow-ranges" role="group" aria-label="Period"></div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="flow-chart" viewBox="0 0 1000 300" role="img" aria-label="Money in and money out per month"></svg>
+          <div class="tooltip" id="flow-tip"></div>
+        </div>
+        <div class="chart-legend">
+          <span><i class="sw" style="background:var(--s1)"></i>Money in</span>
+          <span><i class="sw" style="background:var(--s2)"></i>Money out (spending)</span>
+          <span style="margin-left:auto;color:var(--muted)">Click a month to see its categories</span>
+          <button type="button" class="link-btn" id="flow-table-btn" aria-expanded="false" aria-controls="flow-table">Show as table</button>
+        </div>
+        <div class="flow-table" id="flow-table" hidden></div>
+      </section>
+      <section class="card">
+        <div class="chart-head">
+          <div><div class="card-title"><h2>Spending by category</h2><button type="button" class="info" data-help="categories" aria-label="How categories work">i</button></div><div class="period-note" id="cat-note"></div></div>
+          <div class="ranges" id="cat-ranges" role="group" aria-label="Period"></div>
+        </div>
+        <div id="cats"></div>
+        <p class="hint">Click a category to see what's inside it.</p>
+      </section>
+    </section>
+
+    <!-- Transactions -->
+    <section class="page" id="page-transactions" aria-labelledby="h-tx" hidden>
+      <header class="page-head"><div><h1 id="h-tx">Transactions</h1><div class="lede-line">Every payment across your accounts. Categories are edited in Excel. <a class="link-btn" href="#" data-help="categories">How</a></div></div>
+        <div class="toolbar"><button type="button" data-import>Import Statement…</button><button type="button" class="primary" data-open-excel>Open in Excel</button></div></header>
+      <section class="card" id="tx-card">
+        <div class="period-note" id="txl-note" style="margin:0 0 12px"></div>
+        <div class="tx-filters">
+          <input id="txl-q" type="search" placeholder="Search merchant, person, subcategory or note" aria-label="Search transactions">
+          <select id="txl-period" aria-label="Period"></select>
+          <select id="txl-cat" aria-label="Category"></select>
+          <select id="txl-dir" aria-label="Money in or out"><option value="">In &amp; Out</option><option value="out">Money Out</option><option value="in">Money In</option></select>
+          <select id="txl-status" aria-label="Review status"><option value="">All</option><option value="todo">Still a Guess</option><option value="done">Sorted by Me</option></select>
+        </div>
+        <div class="table-scroll"><table id="txl"></table></div>
+        <div style="text-align:center;margin-top:12px"><button type="button" id="txl-more" hidden>Show 100 More</button></div>
+      </section>
+    </section>
+
+    <!-- Accounts -->
+    <section class="page" id="page-accounts" aria-labelledby="h-acc" hidden>
+      <header class="page-head"><div><h1 id="h-acc">Accounts</h1><div class="lede-line">Everything that adds up to your net worth.</div></div>
+        <div class="toolbar"><button type="button" data-import>Import Statement…</button><button type="button" class="primary" data-open="dlg-balance">Add Balance…</button></div>
+      </header>
+      <section class="card" id="health-card">
+        <div class="card-title" style="margin-bottom:6px"><h2>Data health</h2><button type="button" class="info" data-help="health" aria-label="About these checks">i</button></div>
+        <p class="hint" style="margin:0 0 6px">Checks for things that can make the numbers wrong.</p>
+        <div id="health"></div>
+      </section>
+      <section class="card">
+        <div class="card-title" style="margin-bottom:10px"><h2>Bank &amp; savings</h2><button type="button" class="info" data-help="accounts" aria-label="Keeping balances up to date">i</button></div>
+        <div id="accounts"></div>
+      </section>
+      <section class="card">
+        <h2>DEGIRO</h2>
+        <div id="degiro-acct"></div>
+      </section>
+    </section>
+
+    <!-- Help -->
+    <section class="page" id="page-help" aria-labelledby="h-help" hidden>
+      <header class="page-head"><div><h1 id="h-help">Help</h1><div class="lede-line">How everything works, and how to do every update yourself.</div></div></header>
+      <nav class="help-toc" aria-label="Help topics">
+        <button type="button" data-help="routine">What to do and when</button><button type="button" data-help="updates">How it updates</button>
+        <button type="button" data-help="networth">Net worth</button><button type="button" data-help="growth">Growth breakdown</button>
+        <button type="button" data-help="investments">Investments</button><button type="button" data-help="tax">Selling &amp; tax</button>
+        <button type="button" data-help="spending">Spending</button><button type="button" data-help="categories">Categories in Excel</button>
+        <button type="button" data-help="accounts">Balances</button><button type="button" data-help="statements">Statements</button>
+        <button type="button" data-help="banks">Enable Banking</button><button type="button" data-help="files">Files &amp; backups</button>
+        <button type="button" data-help="health">Data health</button><button type="button" data-help="settings">Settings</button>
+        <button type="button" data-help="faq">Questions</button>
+      </nav>
+
+      <section class="card help-sec" id="help-routine" data-tone="blue">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="9" y1="3" x2="9" y2="7"/><line x1="15" y1="3" x2="15" y2="7"/></svg></span>What to do and when</h2>
+        <p>Most things update by themselves. These are the only things that need you:</p>
+        <ul>
+          <li><b>After DEGIRO trades:</b> import them from DEGIRO (or add one with <b>Add Trade…</b>). <a class="link-btn" href="#" data-help="investments">How</a></li>
+          <li><b>When the Overview shows "things to check":</b> look at Data health on the Accounts page. <a class="link-btn" href="#" data-help="health">How</a></li>
+          <li><b>Once a month:</b> update your Flexible Cash Funds balances on the Accounts page. <a class="link-btn" href="#" data-help="accounts">How</a></li>
+          <li><b>Once a month:</b> import your Revolut credit card statement with <b>Import Statement…</b> on the Accounts page. <a class="link-btn" href="#" data-help="statements">How</a></li>
+          <li><b>Whenever you like:</b> fix categories in Excel. <a class="link-btn" href="#" data-help="categories">How</a></li>
+          <li><b>Every 6 months:</b> renew the bank connections when the app reminds you. <a class="link-btn" href="#" data-help="banks">How</a></li>
+          <li><b>Every January:</b> check the Spanish savings tax rates in Settings. <a class="link-btn" href="#" data-help="settings">How</a></li>
+          <li><b>Now and then:</b> copy the app folder somewhere safe. <a class="link-btn" href="#" data-help="files">How</a></li>
+        </ul>
+      </section>
+
+      <section class="card help-sec" id="help-updates" data-tone="blue">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><polyline points="20 4 20 9 15 9"/></svg></span>How it stays up to date</h2>
+        <p>Open the app with the <b>Keel</b> icon on your desktop or in the Start menu. It opens straight away with your last data, shows <b>Updating…</b> at the top while it refreshes, then reloads with the new data. Each time, it:</p>
+        <ul>
+          <li>fetches today's fund prices from Yahoo Finance (about 15 minutes behind the market);</li>
+          <li>asks your banks for new transactions through Enable Banking, at most once every 6 hours (banks allow only about 4 requests a day);</li>
+          <li>adds new transactions to Transactions.xlsx and reads back the categories you changed there.</li>
+        </ul>
+        <p>Nothing updates while the app is closed, and reloading an open window doesn't fetch anything new: close it and open it again from the icon. The chip at the top of Overview shows when the data was last updated.</p>
+      </section>
+
+      <section class="card help-sec" id="help-networth" data-tone="blue">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg></span>Net worth</h2>
+        <p>Net worth is your DEGIRO funds and cash, plus your bank accounts, plus your savings (Flexible Cash Funds), plus any balance you added by hand. Other currencies are converted to euros at today's rate.</p>
+        <h3>The line over time</h3>
+        <p>Banks only tell the app today's balance, so past balances are worked out backwards from your transactions. Savings history is estimated from your transfers in and out of savings. Balances you add by hand only count from the day you add them.</p>
+      </section>
+
+      <section class="card help-sec" id="help-growth" data-tone="blue">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="5" rx="1"/><rect x="16" y="4" width="3" height="5" rx="1"/></svg></span>Where your growth came from</h2>
+        <p>This splits the change in your net worth into four parts that add up exactly. It follows the period you pick on the net worth chart.</p>
+        <ul>
+          <li><b>Saved from your pay:</b> what was left of your pay after spending, wherever it went: bank, savings or DEGIRO.</li>
+          <li><b>Other money in:</b> single transfers of 2.000 € or more from other people that aren't filed as Income. To count one as pay instead, set its category to <b>Income</b> in Excel.</li>
+          <li><b>ETF gains:</b> how much your funds' value changed, minus the money you put into them.</li>
+          <li><b>Interest on savings:</b> how much your Flexible Cash Funds grew beyond the money you moved in and out, including currency moves on the USD and GBP funds. The total is exact; how it's spread over time is estimated at one steady rate<span id="growth-rate"></span>.</li>
+        </ul>
+        <p>The <b>Saved per month</b> tile on Overview is the same "saved from your pay" figure for the past 12 months, divided by 12.</p>
+      </section>
+
+      <section class="card help-sec" id="help-investments" data-tone="green">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>Investments</h2>
+        <p>Prices update by themselves. DEGIRO doesn't share your account, so trades come from DEGIRO's export file (or you type them in).</p>
+        <h3>Import your trades from DEGIRO (easiest)</h3>
+        <ol>
+          <li>In DEGIRO, open <b>Inbox › Transactions</b>, pick a period that covers your new trades, and click <b>Export › CSV</b>. Overlapping is fine: trades already in the app are skipped.</li>
+          <li>In Keel, go to <b>Investments</b>, click <b>•••</b> and choose <b>Import DEGIRO Transactions…</b>, then pick the file.</li>
+          <li>Check the list of new trades and click <b>Add Trades</b>.</li>
+          <li>If your DEGIRO cash changed, click <b>••• › Update DEGIRO Cash…</b> and type the cash shown on DEGIRO's Portfolio page.</li>
+        </ol>
+        <h3>Or add a trade by hand</h3>
+        <p>Click <b>Add Trade…</b> and enter the date, fund, shares, price per share and fee exactly as DEGIRO shows them. Commas or dots both work for decimals.</p>
+        <h3>Fixing a mistake</h3>
+        <p>Open <b>All trades</b> at the bottom of the Portfolio tab and click <b>Edit</b> or <b>Delete</b> next to the trade.</p>
+        <h3>A new fund</h3>
+        <p>Click <b>••• › Funds…</b> and fill in its name, ISIN and Yahoo symbol (search the ISIN on finance.yahoo.com and pick the line traded in euros). Its prices appear the next time you open the app; then add or import its trades.</p>
+        <p><b>Profit</b> is today's value minus everything you paid, fees included. <b>Yearly return</b> is the average growth per year, taking into account when you bought each part.</p>
+      </section>
+
+      <section class="card help-sec" id="help-tax" data-tone="violet">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></span>Selling &amp; tax</h2>
+        <p>In <b>Investments</b>, open the <b>What if I sell?</b> tab. Pick a fund and an amount to see the tax a sale would cost and what you'd keep. It follows the Spanish rules for a Madrid resident:</p>
+        <ul>
+          <li><b>Oldest shares first:</b> Spain counts the shares you bought first as the ones sold. Those were usually the cheapest, so they carry the biggest gain.</li>
+          <li><b>Brackets:</b> in 2026, 19% on the first 6.000 € of gains, 21% up to 50.000 €, 23% up to 200.000 €, 27% up to 300.000 €, and 30% above that. They're in <b>Settings</b>, to update when they change.</li>
+          <li><b>Both funds:</b> splits the amount in proportion to what each fund is worth.</li>
+          <li><b>Other savings income:</b> interest, dividends or other sales this year. They share the same brackets, so they can push a sale into a higher rate.</li>
+        </ul>
+        <p>DEGIRO doesn't hold back any tax: you pay it in the next year's Renta. This is an estimate for planning, not tax advice. If you sell, add the sale with <b>Add Trade…</b> (type: Sell).</p>
+      </section>
+
+      <section class="card help-sec" id="help-spending" data-tone="peach">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="9"/></svg></span>Spending</h2>
+        <p>Each category on your Excel <b>Categories</b> sheet says how it counts:</p>
+        <ul>
+          <li><b>Spending:</b> counts as money out. Money coming back in such a category (a refund, a friend paying you back) lowers it.</li>
+          <li><b>Money in:</b> counts as money in, like Income or From people.</li>
+          <li><b>Not counted:</b> moves between your own accounts, savings, cards and DEGIRO (Transfers, Investments).</li>
+        </ul>
+        <p><b>Click a month</b> on "Money in vs. out" to see that month's categories below. Click it again, or the month's ✕, to go back.</p>
+        <p>A category you type that isn't on the Categories sheet counts as spending, and the Transactions page shows a note until you add it there.</p>
+      </section>
+
+      <section class="card help-sec" id="help-categories" data-tone="sun">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="10" y1="10" x2="10" y2="19"/></svg></span>Changing categories (in Excel)</h2>
+        <p>Your categories live in <b>Transactions.xlsx</b>, so you can sort, filter and make pivots as you like.</p>
+        <ol>
+          <li>On the <b>Transactions</b> page, click <b>Open in Excel</b> (or use the <b>My transactions</b> shortcut on the desktop or Start menu).</li>
+          <li>Change <b>Category</b> (pick from the list), <b>Subcategory</b>, <b>Detail</b> or <b>My note</b>.</li>
+          <li>Save and close Excel, then open Keel from its icon.</li>
+        </ol>
+        <h3>Checked</h3>
+        <p>Set <b>Checked</b> to Yes on rows you've confirmed. The app learns from your choices: once you always put a shop or person in the same category, new transactions from them get it automatically.</p>
+        <h3>Shared bills</h3>
+        <p>When a friend pays you back, give their transfer the bill's category (e.g. Food &amp; Drinks), so you see only your share. Do the same when you send your share of something they paid. For lump-sum settle-ups, use "Shared costs paid back".</p>
+        <h3>New categories</h3>
+        <p>Add a row on the <b>Categories</b> sheet: the name in the first column, and in "Counts as" choose Spending, Money in or Not counted. It appears in the Category list right away.</p>
+        <h3>Things to avoid</h3>
+        <p>Don't change the <b>ID</b> column, delete rows, or rename the Transactions and Categories sheets: the app uses them to recognise your rows. Adding your own sheets, pivots and columns is fine. Keep Excel closed when you open the app, so it can add new transactions to the file.</p>
+      </section>
+
+      <section class="card help-sec" id="help-accounts" data-tone="teal">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><line x1="5.5" y1="10" x2="5.5" y2="17"/><line x1="12" y1="10" x2="12" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="17"/><line x1="3" y1="20" x2="21" y2="20"/></svg></span>Keeping balances right</h2>
+        <ul>
+          <li><b>Revolut and Santander current accounts</b> update by themselves through Enable Banking.</li>
+          <li><b>Anything else</b> (a new pocket, another account): use <b>Add Balance…</b> on the Accounts page, and <b>Update</b> it now and then.</li>
+        </ul>
+        <h3>Flexible Cash Funds (once a month)</h3>
+        <p>Revolut doesn't share savings through Enable Banking, so the app estimates them: the last balance you checked, plus interest at the yearly rate, plus your transfers in and out (EUR fund). To correct them:</p>
+        <ol>
+          <li>In the Revolut app, open each Flexible Cash Funds account (EUR, USD, GBP) and note its balance and yearly rate (APY).</li>
+          <li>In Keel, go to <b>Accounts</b> and click <b>Update</b> next to that fund.</li>
+          <li>Type the balance and the rate, then <b>Save</b>. From today on, the app keeps it up to date again.</li>
+        </ol>
+      </section>
+
+      <section class="card help-sec" id="help-statements" data-tone="teal">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><polyline points="14 3 14 8 19 8"/><line x1="10" y1="13" x2="16" y2="13"/><line x1="10" y1="17" x2="16" y2="17"/></svg></span>Statements and your own sheets</h2>
+        <h3>Revolut credit card (once a month)</h3>
+        <p>Enable Banking doesn't share the credit card, so its purchases come from a statement file you import yourself. The app never looks through your folders: it only reads the files you pick, once.</p>
+        <ol>
+          <li>On app.revolut.com (or in the Revolut app), open your <b>credit card</b> account and choose <b>Statement</b>.</li>
+          <li>Pick the <b>Excel/CSV</b> format (not PDF) and a period starting from the last month you imported. Overlapping is fine; nothing is added twice.</li>
+          <li>Close Excel. In Keel, go to <b>Accounts</b> (or Transactions) and click <b>Import Statement…</b></li>
+          <li>Pick the file you downloaded. You can pick several at once.</li>
+          <li>The app tells you how many new transactions were added. Click <b>Show Them</b> and it reloads with them.</li>
+        </ol>
+        <p>The import is done by a small helper that starts with the app, works only on this computer, and closes by itself after you close the app. If the app says the helper isn't running, close Keel and open it again from its icon.</p>
+        <p>You can delete the statement file afterwards: the transactions stay. Pay the card from your Revolut account as usual: those repayments are Transfers, so purchases aren't counted twice.</p>
+        <h3>Santander credit card</h3>
+        <p>Its purchases aren't imported yet; only the monthly bill shows up, filed as Transfers.</p>
+        <h3>Accounts with no export (your own sheet)</h3>
+        <p>For an account with no export, make a CSV file with the columns <b>Account</b>, <b>Date</b> (2025-12-31), <b>Description</b>, <b>Category</b>, <b>Subcategory</b>, <b>Detail</b>, <b>My note</b> and <b>Amount</b> (negative for money out), and add it with <b>Import Statement&hellip;</b>, like a statement.</p>
+      </section>
+
+      <section class="card help-sec" id="help-banks" data-tone="teal">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Bank connections (Enable Banking)</h2>
+        <p>Your banks share their data with this app through <b>Enable Banking</b>, a licensed open-banking service used under the EU's PSD2 rules. You have your own free Enable Banking account in "restricted production" mode, which can only connect to your own accounts. The connection is <b>read-only</b>: it can see balances and transactions but can never move money.</p>
+        <ul>
+          <li><b>Revolut:</b> shares only the main EUR current account (not savings, other currencies or the credit card). Connected until <span id="help-valid-rev">27/05/2027</span>.</li>
+          <li><b>Santander:</b> shares its current account. Connected until <span id="help-valid-san">28/05/2027</span>.</li>
+        </ul>
+        <h3>Renewing a connection (every 180 days)</h3>
+        <p>The app shows a yellow note 14 days before a connection ends. To renew, any time:</p>
+        <ol>
+          <li>Open the Start menu and type <b>Reconnect Revolut</b> or <b>Reconnect Santander</b>.</li>
+          <li>A browser window opens on your bank's page. Log in and approve (the bank may ask you to confirm in its phone app).</li>
+          <li>The browser then shows "This site can't be reached". That's expected. The small "Connect" window picks up the address by itself; if it doesn't, click the browser's address bar, press Ctrl+A and Ctrl+C.</li>
+          <li>Click <b>Connect</b>. Done: open Keel as usual.</li>
+        </ol>
+        <p>Right after connecting Revolut, the app fetches your full history; later updates fetch the last few months.</p>
+        <h3>Your Enable Banking account</h3>
+        <p>You can see or remove connections at <b>enablebanking.com</b> (sign in, open the Control Panel and your application). The key that signs the app's requests is stored on this computer only, in Windows, and can't be copied, so on a new computer the connection has to be set up again.</p>
+        <h3>Connecting another bank</h3>
+        <ol>
+          <li>Open the Start menu, type <b>PowerShell</b> and open it.</li>
+          <li>Paste this line, with the bank's name as Enable Banking lists it, and press Enter:<br><code>powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Documents\Keel\connect-bank.ps1" -Bank "Bank name" -Country ES</code></li>
+          <li>Approve in the browser like when renewing.</li>
+        </ol>
+      </section>
+
+      <section class="card help-sec" id="help-files" data-tone="rose">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Files &amp; backups</h2>
+        <p>Everything lives in the folder <b>Documents › Keel</b> on this computer. Nothing is uploaded anywhere.</p>
+        <ul>
+          <li><b>Transactions.xlsx</b>: all transactions and your categories. Yours to edit.</li>
+          <li><b>data › portfolio.json</b>: your trades, DEGIRO cash, funds, the balances you typed and your settings. Saved by the app every time you change something.</li>
+          <li><b>data › history</b>: the last 50 earlier copies of portfolio.json, made automatically before each change.</li>
+          <li><b>backups</b>: the last 30 copies of Transactions.xlsx, made automatically just before the app changes it.</li>
+          <li><b>versions</b>: earlier versions of the app itself, kept each time it changes (see below).</li>
+          <li><b>bank-store.json, bank.js, prices.js</b>: data the app downloads. They're rebuilt by themselves; don't edit them.</li>
+          <li><b>imports</b>: an example of your own sheet. <b>tests</b>: checks for the app's maths (for whoever maintains it).</li>
+        </ul>
+        <h3>Undoing a change</h3>
+        <ul>
+          <li><b>A trade or balance you changed by mistake:</b> edit it back, or open <b>Settings › Restore from a Backup…</b> and pick a file from <b>data › history</b> (the name shows the date and time).</li>
+          <li><b>Excel:</b> open a copy from the <b>backups</b> folder and copy back what you need.</li>
+          <li><b>The app itself</b> (after an update you don't like): open <b>Settings</b> and click <b>Restore</b> next to an earlier version. Your data isn't touched, and you can switch back the same way.</li>
+        </ul>
+        <h3>A backup outside this computer</h3>
+        <p>Now and then, copy the whole <b>Keel</b> folder to a USB stick or cloud drive. To restore, put it back in Documents. The bank connections need renewing on a new computer.</p>
+      </section>
+
+      <section class="card help-sec" id="help-health" data-tone="teal">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span>Data health</h2>
+        <p>The card at the top of <b>Accounts</b> checks for things that can make the numbers wrong. A red <b>!</b> needs a look; a grey <b>i</b> is just for your information. When something needs a look, Overview shows "things to check".</p>
+        <ul>
+          <li><b>A connection that failed or is ending:</b> renew it (Bank connections).</li>
+          <li><b>An old credit card statement or savings balance:</b> import or update it.</li>
+          <li><b>History dips below zero:</b> working backwards from today's balance, an account would have been negative, which means a transaction is missing (for example from an account the app can't read).</li>
+          <li><b>DEGIRO money and trades don't match:</b> what you sent to DEGIRO in the past year differs from what your trades cost: a trade is probably missing (import them), or your DEGIRO cash is out of date.</li>
+          <li><b>Transfers with no matching side:</b> money to or from an account the app doesn't see. Fine for your own accounts elsewhere or card top-ups.</li>
+          <li><b>Categories:</b> rows with a category not on your Categories sheet, and recent rows still on the app's guess.</li>
+        </ul>
+      </section>
+
+      <section class="card help-sec" id="help-settings" data-tone="blue">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>Settings</h2>
+        <p>Click <b>Settings</b> at the bottom of the sidebar to change:</p>
+        <ul>
+          <li><b>Your first name</b>, for the greeting.</li>
+          <li><b>The DEGIRO fee per sale</b> used by "What if I sell?".</li>
+          <li><b>Where "Other money in" starts</b>: transfers from other people of at least this amount show separately in the growth breakdown.</li>
+          <li><b>The Spanish savings tax rates.</b> Check them each January: search "tipos base del ahorro" plus the year, and update the year, limits and rates if they changed.</li>
+        </ul>
+        <p>Settings also lists <b>earlier versions of the app</b>, so an update can be undone (see Files &amp; backups).</p>
+      </section>
+
+      <section class="card help-sec" id="help-faq" data-tone="rose">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><circle cx="12" cy="17.2" r="0.6"/></svg></span>Questions</h2>
+        <h3>My changes in Excel don't show</h3>
+        <p>Save the file, then close Keel and open it again from its icon. Reloading an open window doesn't re-read Excel.</p>
+        <h3>A new transaction is missing</h3>
+        <p>Banks are asked at most every 6 hours, and some book payments a day or two late. If Transactions.xlsx is open in Excel, new transactions still show in the app straight away, and go into Excel by themselves a few seconds after you close it (or the next time you open the app).</p>
+        <h3>Why doesn't a balance match my bank app?</h3>
+        <p>Same reason: the app updates every 6 hours at most. Savings are estimated between your updates.</p>
+        <h3>A transaction is in the wrong category</h3>
+        <p>Change it in Excel. Rows that are still a guess show "· guess" on the Transactions page; filter by "Still a Guess" to see them all.</p>
+        <h3>Prices didn't update</h3>
+        <p>A yellow note at the top tells you when the app is showing older prices. Check your internet connection and open the app again.</p>
+        <h3>The bank connection stopped working</h3>
+        <p>Renew it (see "Bank connections"). If renewing fails, the bank's website may be down for a while; try again later.</p>
+        <h3>A yellow note says my change isn't saved in my data file</h3>
+        <p>The app's helper wasn't running (for example, the window was left open for a long time). Your change is safe in the window: close Keel and open it again from its icon, and it's saved to the file.</p>
+      </section>
+    </section>
+  </main>
+</div>
+
+<!-- Sheets -->
+<dialog id="dlg-trade" aria-labelledby="dlg-trade-title"><div class="sheet">
+  <h2 id="dlg-trade-title">Add Trade</h2>
+  <p class="lede">Prices update by themselves. Add each trade you make on DEGIRO here. Commas or dots both work for decimals.</p>
+  <form class="form" id="tx-form">
+    <label>Date<input type="date" name="date" required></label>
+    <label>Type<select name="type"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
+    <label class="full">Fund<select name="sym" id="tx-sym"></select></label>
+    <label>Shares<input name="qty" inputmode="decimal" required placeholder="100"></label>
+    <label>Price per Share (€)<input name="price" inputmode="decimal" required placeholder="7,92"></label>
+    <label>Fees (€)<input name="fee" inputmode="decimal" placeholder="3"></label>
+    <div class="msg full" id="tx-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Add Trade</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dlg-cash" aria-labelledby="dlg-cash-title"><div class="sheet">
+  <h2 id="dlg-cash-title">Update DEGIRO Cash</h2>
+  <p class="lede">The cash balance shown in your DEGIRO account.</p>
+  <form class="form" id="cash-form">
+    <label class="full">Cash (€)<input name="cash" inputmode="decimal"></label>
+    <div class="msg full" id="cash-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dlg-import" aria-labelledby="dlg-import-title"><div class="sheet">
+  <h2 id="dlg-import-title">Import Statement</h2>
+  <div id="import-out" style="margin:12px 0 18px"></div>
+  <div class="sheet-actions"><button class="primary" type="button" id="import-ok">OK</button></div>
+</div></dialog>
+
+<dialog id="dlg-degiro" aria-labelledby="dlg-degiro-title"><div class="sheet">
+  <h2 id="dlg-degiro-title">Import DEGIRO Transactions</h2>
+  <div id="degiro-out" style="margin:10px 0 16px"></div>
+  <div class="sheet-actions"><button type="button" data-close>Cancel</button><button class="primary" type="button" id="degiro-add">Add Trades</button></div>
+</div></dialog>
+
+<dialog id="dlg-funds" aria-labelledby="dlg-funds-title"><div class="sheet">
+  <h2 id="dlg-funds-title">Funds</h2>
+  <p class="lede">The funds you hold or have held. Prices come from Yahoo Finance using each fund's Yahoo symbol.</p>
+  <div id="funds-list" style="margin-bottom:16px"></div>
+  <h3 style="font-size:15px;margin:0 0 8px">Add a fund</h3>
+  <form class="form" id="fund-form">
+    <label class="full">Full name<input name="name" required placeholder="iShares Core MSCI World UCITS ETF"></label>
+    <label>Short name<input name="short" required placeholder="MSCI World"></label>
+    <label>ISIN<input name="isin" required placeholder="IE00B4L5Y983"></label>
+    <label>Yahoo symbol<input name="yahoo" required placeholder="IWDA.AS"></label>
+    <label>Price now (€)<input name="price" inputmode="decimal" placeholder="Optional"></label>
+    <p class="hint full" style="margin-top:0">Find the Yahoo symbol by searching the ISIN on finance.yahoo.com and picking the line traded in euros. Prices appear the next time you open the app.</p>
+    <div class="msg full" id="fund-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Close</button><button class="primary" type="submit">Add Fund</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dlg-settings" aria-labelledby="dlg-settings-title"><div class="sheet">
+  <h2 id="dlg-settings-title">Settings</h2>
+  <form class="form" id="settings-form">
+    <label>Your first name<input name="firstName" placeholder="Alex"></label>
+    <label>DEGIRO fee per sale (€)<input name="sellFee" inputmode="decimal"></label>
+    <label class="full">"Other money in" starts at (€)<input name="otherMoneyMin" inputmode="decimal"></label>
+    <div class="full"><span class="lbl">Spanish savings tax: rates for the year</span>
+      <input name="taxYear" inputmode="numeric" style="width:120px">
+      <table class="subtable" style="margin-top:8px"><thead><tr><th>Gains up to (€)</th><th>Rate (%)</th></tr></thead><tbody id="tax-rows"></tbody></table>
+      <p class="hint">Check these each January (search "tipos base del ahorro" for the new year).</p></div>
+    <div class="msg full" id="settings-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save Settings</button></div>
+  </form>
+  <h3 style="font-size:15px;margin:22px 0 4px">Your data</h3>
+  <p class="hint" style="margin:0 0 8px">Your trades, cash, funds, typed balances and settings are saved in data › portfolio.json, with automatic earlier copies in data › history.</p>
+  <div class="toolbar" style="flex-wrap:wrap"><button type="button" id="btn-export">Download a Backup</button><button type="button" id="btn-import">Restore from a Backup…</button></div>
+  <div class="msg" id="backup-msg" role="status" style="margin-top:6px"></div>
+  <h3 style="font-size:15px;margin:22px 0 4px">Earlier versions of the app</h3>
+  <p class="hint" style="margin:0 0 8px">A copy of the app is kept each time it changes, so a change can be undone. Your data isn't affected.</p>
+  <div id="versions-list"></div>
+</div></dialog>
+
+<dialog id="dlg-fixed" aria-labelledby="dlg-fixed-title"><div class="sheet">
+  <h2 id="dlg-fixed-title">Update balance</h2>
+  <p class="lede">For accounts the app can't read by itself. Type the balance your bank shows today.</p>
+  <form class="form" id="fixed-form">
+    <input type="hidden" name="key">
+    <label class="full">Balance today (€)<input name="amount" inputmode="decimal" required></label>
+    <div class="msg full" id="fixed-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dlg-sav" aria-labelledby="dlg-sav-title"><div class="sheet">
+  <h2 id="dlg-sav-title">Update savings</h2>
+  <p class="lede">Open the Revolut app, tap the Flexible Cash Funds account and copy its balance and yearly rate (APY) here. The app adds interest and your transfers from today on.</p>
+  <form class="form" id="sav-form">
+    <input type="hidden" name="name">
+    <label>Balance today (<span id="sav-cur">EUR</span>)<input name="amount" inputmode="decimal" required></label>
+    <label>Yearly rate (%)<input name="apy" inputmode="decimal" placeholder="2,53"></label>
+    <div class="msg full" id="sav-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dlg-balance" aria-labelledby="dlg-balance-title"><div class="sheet">
+  <h2 id="dlg-balance-title">Add Balance</h2>
+  <p class="lede">For savings, Flexible Cash Funds or other-currency pockets Revolut doesn't share.</p>
+  <form class="form" id="manual-form">
+    <input type="hidden" name="mid">
+    <label class="full">Name<input name="label" required placeholder="Revolut Flexible Cash Funds"></label>
+    <label>Amount<input name="amount" inputmode="decimal" required placeholder="25.000"></label>
+    <label>Currency<select name="currency" id="manual-cur"></select></label>
+    <div class="msg full" id="manual-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit" id="manual-save">Save Balance</button></div>
+  </form>
+</div></dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+// ---- Starting data: none in the demo (demo-data.js gives it) ----
+const ORIGINAL = { priceDate: "", cash: 0, funds: {}, splits: [], transactions: [] };
+
+// ---- Your data: trades, DEGIRO cash, funds, savings checks, fixed balances and settings ----
+// Saved in data\portfolio.json by the app's helper (earlier copies in data\history). A copy is also kept in
+// this window in case the helper isn't running; when the app opens, the newer of the two wins.
+const HELPER = "http://localhost:39217";   // app-helper.ps1, started with the app; only answers this page
+const DEMO = !!window.DEMO;   // the public demo (demo\build-demo.ps1): made-up data, saved only in the visitor's browser
+const STORE_KEY = "degiro-dashboard-v1";
+const clone = o => JSON.parse(JSON.stringify(o));
+const DEFAULT_SETTINGS = { firstName: "", sellFee: 3, otherMoneyMin: 2000, taxYear: 2026,
+  taxBrackets: [[6000, 0.19], [50000, 0.21], [200000, 0.23], [300000, 0.27], [null, 0.30]] };   // null = no upper limit
+const YAHOO = {};
+const FUND_COLORS = ["--f1", "--f2", "--g-int", "--g-other", "--s2"];
+let dataSource = "start";   // where the data came from when the app opened: "file", "window" or "start"
+function load() {
+  const file = window.PORTFOLIO_FILE && window.PORTFOLIO_FILE.transactions ? window.PORTFOLIO_FILE : null;
+  let mine = null;
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) mine = JSON.parse(raw); } catch (e) {}
+  let s;
+  // safety: data in this window from before the file existed (no savedAt) with more trades than the file wins
+  const mineOlderFormatButFuller = mine && !mine.savedAt && file && (mine.transactions || []).length > file.transactions.length;
+  if (file && !mineOlderFormatButFuller && (!mine || (mine.savedAt || "") <= (file.savedAt || ""))) { s = clone(file); dataSource = "file"; }
+  else if (mine) { s = mine; dataSource = "window"; }
+  else { s = clone(ORIGINAL); dataSource = "start"; }
+  return normalize(s);
+}
+// fills in anything missing (older data, a restored backup): settings, ids, fund colours and Yahoo symbols
+function normalize(s) {
+  s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
+  const tb = s.settings.taxBrackets;
+  if (!Array.isArray(tb) || !tb.length || tb.some(b => !Array.isArray(b) || typeof b[1] !== "number")) s.settings.taxBrackets = clone(DEFAULT_SETTINGS.taxBrackets);
+  if (!s.funds || typeof s.funds !== "object") s.funds = clone(ORIGINAL.funds);
+  if (typeof s.cash !== "number") s.cash = 0;
+  for (const k of ["splits", "manual", "transactions"]) if (!Array.isArray(s[k])) s[k] = [];
+  for (const k of ["savingsChecks", "fixedBalances"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
+  // a trade for a fund that isn't in the list (e.g. from an old backup) gets a placeholder fund instead of breaking the page
+  for (const t of s.transactions) if (t && t.sym && !s.funds[t.sym]) s.funds[t.sym] = { name: t.sym, short: t.sym, isin: "", exchange: "", price: t.price || 0 };
+  s.transactions = s.transactions.filter(t => t && t.sym && t.date && typeof t.qty === "number" && typeof t.price === "number");
+  Object.keys(s.funds).forEach((sym, i) => {
+    const f = s.funds[sym];
+    if (ORIGINAL.funds[sym]) f.color = ORIGINAL.funds[sym].color;   // colours follow the current design
+    else if (!f.color) f.color = FUND_COLORS[i % FUND_COLORS.length];
+    if (!f.yahoo && YAHOO[sym]) f.yahoo = YAHOO[sym];
+  });
+  s.transactions.forEach(t => { if (!t.id) t.id = newId(); });
+  return s;
+}
+let idCount = 0;
+function newId() { return Date.now().toString(36) + (idCount++).toString(36) + Math.random().toString(36).slice(2, 6); }
+let saveFailed = false;
+function save() {
+  state.savedAt = new Date().toISOString();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (DEMO) return Promise.resolve();
+  return fetch(HELPER + "/save", { method: "POST", body: JSON.stringify(state, null, 1) })
+    .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || r.status); }))
+    .then(() => { saveFailed = false; showSaveBanner(); })
+    .catch(() => { saveFailed = true; showSaveBanner(); });
+}
+function showSaveBanner() {
+  const b = document.getElementById("save-banner"); if (!b) return;
+  b.style.display = saveFailed ? "block" : "none";
+  b.textContent = "Your last change is saved in this window but not yet in your data file, because the app's helper isn't running. Close Keel and open it again from its icon: it saves it then.";
+}
+const taxBrackets = () => state.settings.taxBrackets.map(([top, rate]) => [top == null ? Infinity : top, rate]);
+let state = load();
+let range = "ALL";
+try { range = localStorage.getItem(STORE_KEY + "-range") || "ALL"; } catch (e) {}
+
+const LIVE = window.PRICES && window.PRICES.funds ? window.PRICES : null;
+
+// ---- Formatting ----
+const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+const eur0 = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const eurPrice = v => v < 10 ? new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: 3, maximumFractionDigits: 4 }).format(v) : eur.format(v);
+const num = (v, d = 2) => new Intl.NumberFormat("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+const pct = v => (v >= 0 ? "+" : "") + num(v * 100, 1) + "%";
+const signed = v => (v >= 0 ? "+" : "−") + eur.format(Math.abs(v));
+const signed0 = v => (v >= 0 ? "+" : "−") + eur0.format(Math.abs(v));
+const fmtDate = iso => iso.slice(0, 10).split("-").reverse().join("/");
+const fmtDateTime = iso => fmtDate(iso) + (iso.length > 10 ? " " + iso.slice(11, 16) : "");
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// number input: prices and shares use parseNum; euro amounts ("10.000" = ten thousand) use parseAmount (js/money.js)
+const parseNum = Money.parseNum, parseAmount = Money.parseAmount;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cls = v => v >= 0 ? "up" : "down";
+const YEAR_MS = 31557600000;
+
+// ---- Prices ----
+function priceOf(sym) { return LIVE && LIVE.funds[sym] ? LIVE.funds[sym].live : state.funds[sym].price; }
+function priceDate() {
+  if (!LIVE) return state.priceDate;
+  return Object.values(LIVE.funds).map(f => f.liveTime.slice(0, 10)).sort().pop();
+}
+function previousClose(sym) {
+  const f = LIVE && LIVE.funds[sym]; if (!f) return null;
+  const day = f.liveTime.slice(0, 10);
+  for (let i = f.history.length - 1; i >= 0; i--) if (f.history[i][0] < day) return f.history[i][1];
+  return null;
+}
+
+// ---- Calculations ----
+function splitFactor(sym, date) {
+  return state.splits.filter(s => s.sym === sym && date < s.date).reduce((f, s) => f * s.ratio, 1);
+}
+function sortedTxs() { return state.transactions.slice().sort((a, b) => a.date.localeCompare(b.date)); }
+
+function compute() {
+  const txs = sortedTxs();
+  const pos = {};
+  for (const sym in state.funds) pos[sym] = { sym, qty: 0, cost: 0, costFees: 0, fees: 0, realised: 0 };
+  const flows = [];
+  for (const t of txs) {
+    const p = pos[t.sym], f = splitFactor(t.sym, t.date);
+    const qty = t.qty * f, gross = t.qty * t.price;
+    if (qty > 0) {
+      p.qty += qty; p.cost += gross; p.costFees += gross + t.fee;
+    } else {
+      // Sell: reduce cost proportionally (average-cost method)
+      const share = -qty / p.qty, outCost = p.costFees * share;
+      p.realised += -gross - t.fee - outCost;
+      p.cost -= p.cost * share; p.costFees -= outCost; p.qty += qty;
+    }
+    p.fees += t.fee;
+    flows.push({ date: t.date, amount: -(gross + t.fee) });
+  }
+  let value = 0, invested = 0, fees = 0, realised = 0, dayChange = 0, dayKnown = !!LIVE;
+  for (const sym in pos) {
+    const p = pos[sym];
+    p.price = priceOf(sym);
+    p.value = p.qty * p.price;
+    p.bep = p.qty ? p.cost / p.qty : 0;
+    p.pl = p.value - p.costFees + p.realised;
+    p.plPct = p.costFees ? (p.value - p.costFees) / p.costFees : 0;
+    const prev = previousClose(sym);
+    if (prev == null) dayKnown = false; else { p.prev = prev; dayChange += p.qty * (p.price - prev); }
+    value += p.value; invested += p.costFees; fees += p.fees; realised += p.realised;
+  }
+  const prevValue = value - dayChange;
+  const totalPL = value - invested + realised;
+  const xirr = calcXirr(flows.concat([{ date: priceDate(), amount: value }]));
+  return { txs, pos, value, invested, fees, totalPL, xirr, dayChange: dayKnown ? dayChange : null, dayPct: dayKnown && prevValue ? dayChange / prevValue : null };
+}
+
+const calcXirr = Money.calcXirr;
+
+// Daily series: holdings × closing price, plus running money invested.
+// Yahoo prices are split-adjusted, so quantities are converted to post-split units.
+function dailySeries() {
+  const txs = sortedTxs(), syms = Object.keys(state.funds);
+  const start = txs[0].date, end = priceDate();
+  const closes = {}, daySet = new Set();
+  for (const s of syms) {
+    closes[s] = new Map();
+    const h = LIVE && LIVE.funds[s] ? LIVE.funds[s].history : [];
+    for (const [d, c] of h) if (d >= start && d <= end) { closes[s].set(d, c); daySet.add(d); }
+    if (LIVE && LIVE.funds[s]) { const d = LIVE.funds[s].liveTime.slice(0, 10); closes[s].set(d, LIVE.funds[s].live); daySet.add(d); }
+  }
+  txs.forEach(t => daySet.add(t.date));
+  const days = [...daySet].filter(d => d >= start && d <= end).sort();
+  const qty = {}, last = {};
+  syms.forEach(s => { qty[s] = 0; last[s] = null; });
+  let ti = 0, invested = 0;
+  const out = [];
+  for (const d of days) {
+    while (ti < txs.length && txs[ti].date <= d) {
+      const t = txs[ti++];
+      qty[t.sym] += t.qty * splitFactor(t.sym, t.date);
+      invested += t.qty * t.price + t.fee;
+      // on a trade day with no close yet, value the new shares at the trade price
+      if (last[t.sym] == null) last[t.sym] = t.price / splitFactor(t.sym, t.date);
+    }
+    let value = 0, complete = true;
+    for (const s of syms) {
+      if (closes[s].has(d)) last[s] = closes[s].get(d);
+      if (qty[s] && last[s] == null) complete = false;
+      value += qty[s] * (last[s] || 0);
+    }
+    if (complete) out.push({ date: d, t: Date.parse(d), value, invested });
+  }
+  return out;
+}
+
+// ---- Render ----
+function render() {
+  const c = compute();
+  const first = c.txs[0], pd = priceDate();
+  const years = (new Date(pd) - new Date(first.date)) / YEAR_MS;
+
+  const nw = netWorth(c);
+  document.getElementById("hero-value").textContent = eur0.format(nw.total);
+  const stat = (k, v, page, sub) => `<button type="button" class="stat" data-goto="${page}" style="text-align:left;min-height:0"><div class="k">${k}</div><div class="v">${v}</div>${sub ? `<div class="k">${sub}</div>` : ""}</button>`;
+  const dayNote = c.dayChange == null ? "" : `<span class="${cls(c.dayChange)}">${signed0(c.dayChange)}</span> ${pd === new Date().toLocaleDateString("sv-SE") ? "today" : "on " + fmtDate(pd).slice(0, 5)}`;
+  document.getElementById("hero-sub").innerHTML = stat("Investments", eur0.format(nw.inv), "investments", dayNote) + stat("Bank", eur0.format(nw.bank), "accounts") +
+    (nw.other ? stat("Savings", eur0.format(nw.other), "accounts") : "") +
+    (nw.missing.length ? `<span class="down" style="font-size:13px;align-self:center">No exchange rate for ${esc(nw.missing.join(", "))}</span>` : "");
+
+  // one small chip instead of the technical details (those are in Help)
+  const asof = document.getElementById("asof"), banner = document.getElementById("banner");
+  const stamps = [LIVE && LIVE.fetchedAt, bankFetchedAt()].filter(Boolean).sort();
+  const latest = stamps.length ? stamps[stamps.length - 1] : null;
+  const fresh = LIVE && !window.PRICES_ERROR;
+  asof.className = "chip" + (fresh ? "" : " stale");
+  asof.innerHTML = `<span class="dot"></span>${latest ? `Updated ${fmtStamp(latest)}` : `Prices from ${fmtDate(pd)}`}`;
+  asof.title = (LIVE ? `Prices refreshed ${fmtStamp(LIVE.fetchedAt)} (about 15 min behind the market)` : `Saved prices from ${fmtDate(pd)}`) +
+    (bankFetchedAt() ? `\nBanks updated ${fmtStamp(bankFetchedAt())} (at most every 6 hours)` : "");
+  if (window.PRICES_ERROR) {
+    banner.style.display = "block";
+    banner.textContent = /^No prices for/.test(window.PRICES_ERROR) ? window.PRICES_ERROR   // only some funds failed
+      : `Couldn't fetch new prices just now, so these are the prices from the last successful refresh. Check your internet connection and open the app again. (${window.PRICES_ERROR})`;
+  } else if (!LIVE) {
+    banner.style.display = "block";
+    banner.textContent = "Showing saved prices. Open the dashboard with the “Keel” icon on your desktop to load today's prices and the value history.";
+  } else banner.style.display = "none";
+
+  const localToday = new Date().toLocaleDateString("sv-SE");
+  const dayLabel = pd === localToday ? "Today" : `Last trading day (${fmtDate(pd).slice(0, 5)})`;
+  const dayTile = c.dayChange == null
+    ? ["Today", "—", "Needs live prices"]
+    : [dayLabel, `<span class="${cls(c.dayChange)}">${signed(c.dayChange)}</span>`, `${pct(c.dayPct)} since the previous close`];
+  document.getElementById("tiles").innerHTML = [
+    ["Worth today", eur0.format(c.value + state.cash), `You put in ${eur0.format(c.invested)}`],
+    [dayTile[0], dayTile[1].replace(signed(c.dayChange ?? 0), signed0(c.dayChange ?? 0)), dayTile[2].replace(" since the previous close", "")],
+    ["Profit", `<span class="${cls(c.totalPL)}">${signed0(c.totalPL)}</span>`, `${pct(c.totalPL / c.invested)} on what you put in`],
+    ["Yearly return", c.xirr == null ? "—" : `<span class="${cls(c.xirr)}">${pct(c.xirr)}</span>`, `Average over ${num(years, 1)} years`]
+  ].map(([l, v, n]) => `<div class="tile" style="display:block"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join("");
+  document.getElementById("trades-title").textContent = `All trades (${c.txs.length})`;
+
+  const syms = Object.keys(state.funds);
+
+  // allocation
+  // allocation: a bar on top of the positions table (each fund's share is also in the table)
+  const held = syms.filter(s => c.pos[s].value > 0);
+  const alloc = document.getElementById("alloc-bar");
+  alloc.innerHTML = held.map(s => `<div style="flex:${c.pos[s].value};background:var(${state.funds[s].color})" title="${esc(state.funds[s].short)} ${num(c.pos[s].value / c.value * 100, 0)}%"></div>`).join("");
+  alloc.setAttribute("aria-label", "Allocation: " + held.map(s => `${state.funds[s].short} ${num(c.pos[s].value / c.value * 100, 0)}%`).join(", "));
+  const leveraged = syms.filter(s => /2x|2×/i.test(state.funds[s].name + " " + state.funds[s].short));
+  document.getElementById("alloc-legend").textContent = leveraged.length ? `${leveraged.length === syms.length ? (syms.length === 2 ? "Both are" : "All are") : leveraged.map(s => state.funds[s].short).join(" and ") + (leveraged.length === 1 ? " is" : " are")} 2× leveraged daily ETFs: when the index moves 1% in a day, they move about 2%.` : "";
+
+  // positions table
+  document.getElementById("positions").innerHTML =
+    `<thead><tr><th>Fund</th><th class="num">Shares</th><th class="num opt">Avg. buy price</th><th class="num opt">Price now</th><th class="num">Today</th><th class="num opt">Invested</th><th class="num">Value</th><th class="num">Share</th><th class="num">Profit</th></tr></thead><tbody>` +
+    syms.map(s => {
+      const f = state.funds[s], p = c.pos[s];
+      const today = p.prev ? (p.price - p.prev) / p.prev : null;
+      return `<tr><td><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:var(${f.color})"></i>${esc(f.name)}</span><span class="sub">${esc(s)} · ${esc(f.isin)} · ${esc(f.exchange)}</span></td>
+        <td class="num">${num(p.qty, 0)}</td><td class="num opt">${eurPrice(p.bep)}</td><td class="num opt">${eurPrice(p.price)}</td>
+        <td class="num ${today == null ? "" : cls(today)}">${today == null ? "—" : pct(today)}</td>
+        <td class="num opt">${eur.format(p.costFees)}</td><td class="num">${eur.format(p.value)}</td><td class="num">${c.value ? num(p.value / c.value * 100, 0) + "%" : "—"}</td>
+        <td class="num ${cls(p.pl)}">${signed(p.pl)}<span class="sub">${pct(p.plPct)}</span></td></tr>`;
+    }).join("") +
+    `<tr><td><b>Total</b></td><td></td><td class="opt"></td><td class="opt"></td><td class="num ${c.dayPct == null ? "" : cls(c.dayPct)}">${c.dayPct == null ? "" : pct(c.dayPct)}</td><td class="num opt"><b>${eur.format(c.invested)}</b></td><td class="num"><b>${eur.format(c.value)}</b></td><td class="num"><b>100%</b></td><td class="num ${cls(c.totalPL)}"><b>${signed(c.totalPL)}</b></td></tr></tbody>`;
+
+  // trades table (newest first), each with Edit and Delete
+  document.getElementById("transactions").innerHTML =
+    `<thead><tr><th>Date</th><th>Fund</th><th>Type</th><th class="num">Shares</th><th class="num opt">Price</th><th class="num opt">Fees</th><th class="num">Total</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>` +
+    c.txs.slice().reverse().map(t => {
+      const f = state.funds[t.sym] || { short: t.sym, color: "--neutral" }, sf = splitFactor(t.sym, t.date);
+      return `<tr><td>${fmtDate(t.date)}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:var(${f.color})"></i>${esc(f.short)}</span></td>
+        <td>${t.qty >= 0 ? "Buy" : "Sell"}${sf > 1 ? ` <span class="tag" title="Before the 1:${sf} split">pre-split</span>` : ""}</td>
+        <td class="num">${num(Math.abs(t.qty), 0)}</td><td class="num opt">${eurPrice(t.price)}</td>
+        <td class="num opt">${t.fee ? eur.format(t.fee) : "—"}</td><td class="num">${eur.format(Math.abs(t.qty * t.price) + t.fee)}</td>
+        <td style="text-align:right"><button type="button" class="link-btn" data-trade-edit="${esc(t.id)}">Edit</button><button type="button" class="link-btn" data-trade-del="${esc(t.id)}" style="color:var(--down)">Delete</button></td></tr>`;
+    }).join("") + `</tbody>`;
+
+  renderChart(c);
+  renderCalc();
+  renderBank();
+  renderOverview(c);
+  renderHealth();
+}
+
+// ---- Chart ----
+const RANGES = [["1M", "1M"], ["6M", "6M"], ["YTD", "YTD"], ["1Y", "1Y"], ["3Y", "3Y"], ["ALL", "All"]];
+function rangeStart(key, endT) {
+  const d = new Date(endT);
+  if (key === "1M") d.setMonth(d.getMonth() - 1);
+  else if (key === "6M") d.setMonth(d.getMonth() - 6);
+  else if (key === "YTD") return Date.UTC(d.getUTCFullYear(), 0, 1);
+  else if (key === "1Y") d.setFullYear(d.getFullYear() - 1);
+  else if (key === "3Y") d.setFullYear(d.getFullYear() - 3);
+  else return -Infinity;
+  return d.getTime();
+}
+
+function renderChart(c) {
+  document.getElementById("ranges").innerHTML = RANGES.map(([k, l]) =>
+    `<button type="button" data-range="${k}" aria-pressed="${k === range}" ${LIVE ? "" : "disabled"}>${l}</button>`).join("");
+  const legend = document.getElementById("chart-legend");
+  const svg = document.getElementById("chart");
+  const W = 1000, H = 340, m = { t: 16, r: 104, b: 30, l: 64 };
+
+  if (!LIVE) {
+    legend.innerHTML = `<span><i class="line-key" style="border-color:var(--neutral)"></i>Money invested</span>`;
+    document.getElementById("period-note").textContent = "The value line appears once live prices are loaded.";
+  } else {
+    legend.innerHTML = `<span><i class="line-key" style="border-color:var(--s1)"></i>Portfolio value</span>
+      <span><i class="line-key" style="border-color:var(--neutral)"></i>Money invested (incl. fees)</span>`;
+  }
+
+  let all = LIVE ? dailySeries() : sortedTxs().reduce((a, t) => {
+    const inv = (a.length ? a[a.length - 1].invested : 0) + t.qty * t.price + t.fee;
+    a.push({ date: t.date, t: Date.parse(t.date), invested: inv, value: null }); return a;
+  }, []);
+  if (!LIVE) all.push({ date: priceDate(), t: Date.parse(priceDate()), invested: all[all.length - 1].invested, value: null });
+
+  const endT = all[all.length - 1].t;
+  const startT = Math.max(all[0].t, rangeStart(LIVE ? range : "ALL", endT));
+  let pts = all.filter(p => p.t >= startT);
+  // carry the state just before the window so lines start at the left edge
+  const before = all.filter(p => p.t < startT).pop();
+  if (before) pts.unshift({ ...before, t: startT, date: new Date(startT).toISOString().slice(0, 10) });
+  if (pts.length < 2) pts = all.slice(-2);
+
+  if (LIVE) {
+    const a = pts[0], b = pts[pts.length - 1];
+    const profitChange = (b.value - b.invested) - (a.value - a.invested);
+    const added = b.invested - a.invested;
+    document.getElementById("period-note").innerHTML = range === "ALL"
+      ? `Since ${fmtDate(a.date)}: put in ${eur0.format(b.invested)}, worth ${eur0.format(b.value)} now`
+      : `Profit in this period: <b class="${cls(profitChange)}">${signed(profitChange)}</b>` + (Math.abs(added) > 0.5 ? ` · you added ${eur0.format(added)}` : "");
+  }
+
+  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
+  const maxY = Math.max(...pts.map(p => Math.max(p.invested, p.value || 0)));
+  const step = niceStep(maxY / 4), yMax = Math.ceil(maxY / step) * step;
+  const x = t => m.l + (t - t0) / Math.max(1, t1 - t0) * (W - m.l - m.r);
+  const y = v => H - m.b - v / yMax * (H - m.t - m.b);
+
+  let g = "";
+  for (let v = 0; v <= yMax + 1e-6; v += step) {
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--grid" : "--axis"})" stroke-width="1"/>`;
+    g += `<text class="tick" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v ? (v >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + "k €" : num(v, 0) + " €") : "0"}</text>`;
+  }
+  // x ticks: years for long spans, months for short ones
+  const spanDays = (t1 - t0) / 86400000;
+  const ticks = [];
+  if (spanDays > 500) {
+    for (let yr = new Date(t0).getUTCFullYear() + 1; yr <= new Date(t1).getUTCFullYear(); yr++) ticks.push([Date.UTC(yr, 0, 1), String(yr)]);
+  } else {
+    const every = spanDays > 200 ? 2 : 1;
+    const d = new Date(t0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+    for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + every)) ticks.push([d.getTime(), MONTHS[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? " " + d.getUTCFullYear() : "")]);
+    if (spanDays < 45) { ticks.length = 0; for (let tt = t0; tt <= t1; tt += 7 * 86400000) ticks.push([tt, fmtDate(new Date(tt).toISOString()).slice(0, 5)]); }
+  }
+  for (const [tt, label] of ticks) {
+    g += `<text class="tick" x="${x(tt)}" y="${H - m.b + 18}" text-anchor="middle">${label}</text>`;
+    g += `<line x1="${x(tt)}" x2="${x(tt)}" y1="${H - m.b}" y2="${H - m.b + 4}" stroke="var(--axis)"/>`;
+  }
+
+  // invested: step line with light fill
+  let inv = `M${x(pts[0].t)},${y(pts[0].invested)}`;
+  for (let i = 1; i < pts.length; i++) inv += ` H${x(pts[i].t)} V${y(pts[i].invested)}`;
+  g += `<path d="${inv} V${y(0)} H${x(pts[0].t)} Z" fill="var(--neutral)" opacity="0.08"/>`;
+  g += `<path d="${inv}" fill="none" stroke="var(--neutral)" stroke-width="2" stroke-linejoin="round"/>`;
+  // value line
+  if (LIVE) {
+    const vd = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
+    g += `<path d="${vd}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  // end labels (nudged apart if they would overlap)
+  const lastP = pts[pts.length - 1], lx = x(lastP.t);
+  const labels = [{ v: lastP.invested, name: "invested", color: "--neutral" }];
+  if (LIVE) labels.push({ v: lastP.value, name: "value", color: "--s1" });
+  labels.forEach(l => l.yy = y(l.v));
+  if (labels.length === 2 && Math.abs(labels[0].yy - labels[1].yy) < 34) {
+    const mid = (labels[0].yy + labels[1].yy) / 2, up = labels[0].yy < labels[1].yy ? 0 : 1;
+    labels[up].yy = mid - 17; labels[1 - up].yy = mid + 17;
+  }
+  for (const l of labels) {
+    g += `<circle cx="${lx}" cy="${y(l.v)}" r="4.5" fill="var(${l.color})" stroke="var(--surface)" stroke-width="2"/>`;
+    g += `<text x="${lx + 12}" y="${l.yy + 1}" font-size="13" font-weight="600" fill="var(--text)">${eur0.format(l.v)}</text>`;
+    g += `<text x="${lx + 12}" y="${l.yy + 16}" font-size="11.5" fill="var(--text-2)">${l.name}</text>`;
+  }
+
+  g += `<line id="xhair" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>`;
+  g += `<circle id="xdot-i" r="4.5" fill="var(--neutral)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  g += `<circle id="xdot-v" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  g += `<rect id="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H - m.b}" fill="transparent"/>`;
+  svg.innerHTML = g;
+
+  const tip = document.getElementById("tooltip");
+  const hit = svg.querySelector("#hit"), xh = svg.querySelector("#xhair");
+  const di = svg.querySelector("#xdot-i"), dv = svg.querySelector("#xdot-v");
+  const tradesByDate = {};
+  sortedTxs().forEach(t => (tradesByDate[t.date] = tradesByDate[t.date] || []).push(t));
+  const show = evt => {
+    const r = svg.getBoundingClientRect(), sx = (evt.clientX - r.left) / r.width * W;
+    const tt = t0 + (sx - m.l) / (W - m.l - m.r) * (t1 - t0);
+    let lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; (pts[mid].t <= tt ? lo = mid : hi = mid); }
+    const p = Math.abs(pts[hi].t - tt) < Math.abs(pts[lo].t - tt) ? pts[hi] : pts[lo];
+    const px = x(p.t);
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+    di.setAttribute("cx", px); di.setAttribute("cy", y(p.invested)); di.setAttribute("visibility", "visible");
+    let rows = "";
+    if (LIVE) {
+      dv.setAttribute("cx", px); dv.setAttribute("cy", y(p.value)); dv.setAttribute("visibility", "visible");
+      const pl = p.value - p.invested;
+      rows = `<tr><td><i class="line-key" style="border-color:var(--s1)"></i> Value</td><td>${eur.format(p.value)}</td></tr>
+        <tr><td><i class="line-key" style="border-color:var(--neutral)"></i> Invested</td><td>${eur.format(p.invested)}</td></tr>
+        <tr><td>Profit</td><td class="${cls(pl)}">${signed(pl)}</td></tr>`;
+    } else {
+      rows = `<tr><td>Invested</td><td>${eur.format(p.invested)}</td></tr>`;
+    }
+    const trades = (tradesByDate[p.date] || []).map(t =>
+      `<tr><td style="color:var(--text-2)">${t.qty >= 0 ? "Bought" : "Sold"} ${esc(state.funds[t.sym].short)}</td><td style="font-weight:400">${eur.format(Math.abs(t.qty * t.price) + t.fee)}</td></tr>`).join("");
+    tip.innerHTML = `<b>${fmtDate(p.date)}</b><table>${rows}${trades}</table>`;
+    tip.style.display = "block";
+    const scale = r.width / W, tw = tip.offsetWidth;
+    let left = px * scale + 14; if (left + tw > r.width) left = px * scale - tw - 14;
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = Math.max(0, Math.min(y(LIVE ? p.value : p.invested), y(p.invested)) * scale - 20) + "px";
+  };
+  const hide = () => { tip.style.display = "none"; [xh, di, dv].forEach(e => e.setAttribute("visibility", "hidden")); };
+  hit.addEventListener("mousemove", show);
+  hit.addEventListener("mouseleave", hide);
+  hit.addEventListener("touchstart", e => show(e.touches[0]), { passive: true });
+  hit.addEventListener("touchmove", e => show(e.touches[0]), { passive: true });
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+
+document.getElementById("ranges").addEventListener("click", e => {
+  const b = e.target.closest("button[data-range]"); if (!b) return;
+  range = b.dataset.range;
+  try { localStorage.setItem(STORE_KEY + "-range", range); } catch (err) {}
+  renderChart(compute());
+});
+
+// ---- Sell calculator: Spanish savings-income tax (base del ahorro) ----
+// Same scale in Madrid as in the rest of Spain (2026 rates).
+// Brackets, tax year and the DEGIRO fee per sale come from Settings (••• › Settings…)
+const sellFee = () => +state.settings.sellFee || 0;
+const taxSlices = (from, to) => Money.taxSlices(from, to, taxBrackets());
+// oldest-shares-first lots per fund in today's (post-split) shares (js/money.js)
+const fifo = sym => Money.fifoLots(sortedTxs(), sym, splitFactor);
+
+function simulateSale(sym, amount) {
+  const price = priceOf(sym), { lots } = fifo(sym);
+  const held = lots.reduce((s, l) => s + l.units, 0);
+  const units = amount >= held * price - 0.05 ? held : Math.floor(amount / price + 1e-9);
+  let left = units, basis = 0;
+  const used = [];
+  for (const l of lots) {
+    if (left <= 0) break;
+    const take = Math.min(left, l.units);
+    basis += take * l.unitCost; left -= take;
+    used.push({ sym, date: l.date, units: take, unitCost: l.unitCost, gain: take * (price - l.unitCost) });
+  }
+  const gross = units * price, fee = units ? sellFee() : 0;
+  return { sym, units, gross, fee, basis, gain: gross - fee - basis, used, capped: amount > held * price + 0.05 };
+}
+
+function renderCalc() {
+  const out = document.getElementById("calc-out");
+  const syms = Object.keys(state.funds), c = compute();
+  const sel = document.getElementById("calc-sym").value;
+  const amount = Math.max(0, parseAmount(document.getElementById("calc-amount").value) || 0);
+  const otherInput = parseAmount(document.getElementById("calc-other").value) || 0;
+  const year = new Date().getFullYear();
+  const realisedThisYear = syms.reduce((s, sym) =>
+    s + fifo(sym).realised.filter(r => r.date.startsWith(String(year))).reduce((a, r) => a + r.gain, 0), 0);
+
+  const sales = (sel === "BOTH" ? syms.map(s => simulateSale(s, amount * c.pos[s].value / c.value)) : [simulateSale(sel, amount)])
+    .filter(s => s.units > 0);
+  if (!sales.length) {
+    out.innerHTML = `<p class="hint" style="font-size:14px">Enter an amount of at least one share's price to see the estimate.</p>`;
+    return;
+  }
+  const gross = sales.reduce((s, x) => s + x.gross, 0), fees = sales.reduce((s, x) => s + x.fee, 0);
+  const gain = sales.reduce((s, x) => s + x.gain, 0);
+  const base0 = otherInput + realisedThisYear;
+  const from = Math.max(0, base0), to = Math.max(0, base0 + gain);
+  const slices = taxSlices(from, to), tax = slices.reduce((s, x) => s + x.tax, 0);
+  const keep = gross - fees - tax;
+  const sharesNote = sales.map(s => `${num(s.units, 0)} ${esc(state.funds[s.sym].short)}`).join(" + ");
+  const per100 = tax / gross * 100;
+
+  out.innerHTML = `
+    <div class="tiles mini">
+      <div class="tile"><div class="label">You sell</div><div class="value">${eur.format(gross)}</div><div class="note">${sharesNote} shares</div></div>
+      <div class="tile"><div class="label">Taxable gain</div><div class="value ${cls(gain)}">${signed(gain)}</div><div class="note">${gain > 0 ? `${num(gain / gross * 100, 0)}% of the sale is profit` : "No gain, so no tax"}</div></div>
+      <div class="tile"><div class="label">Estimated tax</div><div class="value">${eur.format(tax)}</div><div class="note">${num(per100, 1)}% of the amount sold</div></div>
+      <div class="tile"><div class="label">You keep</div><div class="value">${eur.format(keep)}</div><div class="note">after €${num(fees, 0)} fees and tax</div></div>
+    </div>
+    ${sales.some(s => s.capped) ? `<p class="calc-sentence down">That's more than you hold, so this shows selling all of it.</p>` : ""}
+    <p class="calc-sentence">${tax > 0
+      ? `Of every €100 you sell, about <b>€${num(per100, 0)}</b> goes to tax.` + (sales.every(s => fifo(s.sym).lots.reduce((a, l) => a + l.units, 0) === s.units) ? ""
+        : " Spain counts your oldest shares as sold first, and those were bought cheapest.")
+      : gain < 0 ? "This sale would be at a loss. Losses can offset other gains this year or in the next four." : "No tax on this sale."}</p>
+    <div class="two">
+      <div>
+        <h3>Tax by bracket</h3>
+        <table class="subtable"><thead><tr><th>Rate</th><th>Bracket</th><th class="num">Your gain in it</th><th class="num">Tax</th></tr></thead><tbody>
+        ${slices.map(s => `<tr><td>${num(s.rate * 100, 0)}%</td><td>${eur0.format(s.lo)} – ${s.top === Infinity ? "more" : eur0.format(s.top)}</td><td class="num">${eur.format(s.amount)}</td><td class="num">${eur.format(s.tax)}</td></tr>`).join("")
+          || `<tr><td colspan="4" style="color:var(--muted)">No tax</td></tr>`}
+        </tbody></table>
+      </div>
+      <div>
+        <h3>Shares that count as sold (oldest first)</h3>
+        <div class="table-scroll"><table class="subtable"><thead><tr><th>Fund</th><th>Bought</th><th class="num">Shares</th><th class="num">Cost/share</th><th class="num">Gain</th></tr></thead><tbody>
+        ${sales.flatMap(s => s.used).map(u => `<tr><td><i class="sw" style="background:var(${state.funds[u.sym].color})"></i> ${esc(state.funds[u.sym].short)}</td><td>${fmtDate(u.date)}</td><td class="num">${num(u.units, 0)}</td><td class="num">${eurPrice(u.unitCost)}</td><td class="num ${cls(u.gain)}">${signed(u.gain)}</td></tr>`).join("")}
+        </tbody></table></div>
+      </div>
+    </div>
+    <p class="hint">DEGIRO doesn't hold back any tax, so you'd pay this in your Renta ${year} (filed April–June ${year + 1}). Keep the money aside until then.
+    Assumes €${num(sellFee(), 0)} DEGIRO fee per fund sold; costs per share include the buying fees${realisedThisYear ? `; includes ${signed(realisedThisYear)} from sales you recorded this year` : ""}.
+    Uses the ${esc(String(state.settings.taxYear))} savings rates${+state.settings.taxYear < year ? ` <b class="down">(check whether they changed for ${year} in ••• › Settings)</b>` : ""}, the same in Madrid as in the rest of Spain. An estimate for planning, not tax advice.</p>`;
+}
+
+document.getElementById("calc-form").addEventListener("input", renderCalc);
+document.getElementById("calc-quick").addEventListener("click", e => {
+  const b = e.target.closest("button[data-frac]"); if (!b) return;
+  const c = compute(), sel = document.getElementById("calc-sym").value;
+  const base = sel === "BOTH" ? c.value : c.pos[sel].value;
+  document.getElementById("calc-amount").value = num(base * parseFloat(b.dataset.frac));
+  renderCalc();
+});
+
+// ---- Bank & spending ----
+const BANKDATA = window.BANK && window.BANK.banks ? window.BANK : null;
+const FX = (LIVE && LIVE.fx) || {};
+const fmtStamp = iso => new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const money = (v, cur) => new Intl.NumberFormat("de-DE", { style: "currency", currency: cur || "EUR" }).format(v);
+const toEur = (amount, cur) => !cur || cur === "EUR" ? amount : FX[cur] ? amount / FX[cur] : null;
+const DAY_MS = 86400000;
+
+// a balance you typed for an account the app can't read (Accounts › Update) wins over the stored one
+function bankAccounts() {
+  if (!BANKDATA) return [];
+  return BANKDATA.banks.flatMap(b => b.accounts.map(a => {
+    const acc = { ...a, bank: b.bank, validUntil: b.validUntil, source: b.source || "connection" };
+    const given = a.status && state.fixedBalances[String(b.bank).toLowerCase().replace(/[^a-z]/g, "")];
+    if (given && given.date >= (a.balanceDate || "")) { acc.balance = given.balance; acc.balanceDate = given.date; acc.status = `not used any more, balance you checked on ${fmtDate(given.date)}`; }
+    return acc;
+  }));
+}
+// Savings the bank doesn't share, kept current between checks:
+// the checked amount + interest since then (+ money moved in/out of Flexible Cash Funds, for the EUR fund)
+// A balance (and rate) you checked yourself with "Update" on the Accounts page wins over balances.js when it's newer.
+function extraBalances() {
+  const eb = window.EXTRA_BALANCES;
+  if (!eb || !eb.items) return [];
+  const checks = state.savingsChecks || {};
+  return eb.items.map(m => {
+    const o = checks[m.name], mine = !!(o && o.checkedAt >= (eb.checkedAt || ""));
+    const since = mine ? o.checkedAt : (eb.checkedAt || ""), base = mine ? o.amount : m.amount, apy = mine && o.apy != null ? o.apy : m.apy;
+    const days = since ? Math.max(0, (Date.now() - Date.parse(since + "T23:59:59")) / DAY_MS) : 0;
+    let amount = base * Math.pow(1 + (apy || 0) / 100, days / 365);
+    if (m.followsTransfers) amount += TX.filter(t => t.booked > since && /flexible cash funds?/i.test(`${t.n} ${t.r}`)).reduce((s, t) => s - t.a, 0);
+    return { ...m, apy, checked: base, checkedAt: since, byYou: mine, amount: Math.round(amount * 100) / 100, estimated: Math.abs(amount - base) >= 0.01 };
+  });
+}
+function bankFetchedAt() { const t = bankAccounts().filter(a => a.source !== "statement").map(a => a.lastFetch).filter(Boolean).sort(); return t.length ? t[t.length - 1] : null; }
+function netWorth(c) {
+  const missing = [];
+  let bank = 0, other = 0;
+  for (const a of bankAccounts()) if (a.balance != null) { const e = toEur(a.balance, a.currency); if (e == null) missing.push(a.currency); else bank += e; }
+  for (const m of [...extraBalances(), ...(state.manual || [])]) { const e = toEur(m.amount, m.currency); if (e == null) missing.push(m.currency); else other += e; }
+  const inv = c.value + state.cash;
+  return { inv, bank, other, total: inv + bank + other, missing: [...new Set(missing)] };
+}
+
+// Categories and their kind come from the Categories sheet of Transactions.xlsx (via fetch-bank.ps1)
+const CAT_LIST = (BANKDATA && BANKDATA.categories) || [];
+const SPEND_CATS = CAT_LIST.filter(c => c.kind === "Spending").map(c => c.name);
+const IN_CATS = CAT_LIST.filter(c => c.kind === "Money in").map(c => c.name);
+const SKIP_CATS = CAT_LIST.filter(c => c.kind === "Not counted").map(c => c.name);
+// one row per transaction:
+// [date, amount, name, description, account, currency, id, moment, merchant, category, subcategory, detail, note, yours, transfer note]
+const TX = (BANKDATA ? BANKDATA.tx : []).map(r => ({
+  d: r[7] ? r[7].slice(0, 10) : r[0], time: r[7] ? r[7].slice(11, 16) : "", booked: r[0],
+  a: toEur(r[1], r[5]) ?? r[1], orig: r[1], cur: r[5] || "EUR", n: r[2] || "", r: r[3] || "", acc: r[4], ref: r[6] || `${r[0]}|${r[1]}|${r[2]}`,
+  m: r[8] || r[2] || "Unknown", cat: r[9] || "Other", sub: r[10] || "", detail: r[11] || "", note: r[12] || "", mine: !!r[13], memo: r[14] || ""
+})).sort((x, y) => (x.d + x.time).localeCompare(y.d + y.time));
+// a category typed in Excel that isn't on the Categories sheet counts as spending
+for (const c of new Set(TX.map(t => t.cat))) if (![...SPEND_CATS, ...IN_CATS, ...SKIP_CATS].includes(c)) SPEND_CATS.push(c);
+const categoryOf = t => t.cat;
+
+// ---- Overview: net worth today and over time (investments + connected bank accounts) ----
+let nwRange = "ALL";
+try { nwRange = localStorage.getItem(STORE_KEY + "-nw") || "ALL"; } catch (e) {}
+// transfers between the Revolut account and its savings (Flexible Cash Funds, Instant Access Savings, vaults)
+const SAVINGS_RX = /flexible cash funds?|instant access savings|savings vault|vault top-?up|pocket/i;
+// Savings the bank doesn't share, rebuilt day by day from the money moved in and out, growing at one
+// steady rate picked so the history ends at today's balance. What they earned (interest, plus currency
+// moves on the USD/GBP funds) is exact in total; how it's spread over time is the estimate.
+let savingsCache = null;
+function savingsHistory() {
+  if (savingsCache) return savingsCache;
+  const now = window.EXTRA_BALANCES && window.EXTRA_BALANCES.source === "Revolut" ? extraBalances().reduce((s, m) => s + (toEur(m.amount, m.currency) ?? 0), 0) : 0;
+  const flow = new Map();   // per day: + moved into savings, − taken out
+  for (const t of TX) if (SAVINGS_RX.test(`${t.n} ${t.r}`)) flow.set(t.booked, (flow.get(t.booked) || 0) - t.a);
+  const first = [...flow.keys()].sort()[0], today = new Date().toLocaleDateString("sv-SE");
+  if (!now || !first || first > today) return (savingsCache = { rate: null, at: () => ({ balance: now, earned: 0 }) });
+  const days = [], moved = [];
+  for (const d = new Date(first + "T00:00:00Z"); d.toISOString().slice(0, 10) <= today; d.setUTCDate(d.getUTCDate() + 1)) {
+    const k = d.toISOString().slice(0, 10); days.push(k); moved.push(flow.get(k) || 0);
+  }
+  const c = Money.calibrateSavings(moved, now), hist = new Map();
+  days.forEach((d, i) => hist.set(d, { balance: c.balance[i], earned: c.earned[i] }));
+  const last = hist.get(today);
+  return (savingsCache = { rate: c.rate, at: d => d < first ? { balance: 0, earned: 0 } : hist.get(d) || last });
+}
+
+function netWorthSeries() {
+  if (!LIVE) return [];
+  const inv = dailySeries(), sav = savingsHistory();
+  // a bank balance on a past day = today's balance minus everything booked after that day
+  const bankNow = bankAccounts().reduce((s, a) => s + (a.balance != null ? (toEur(a.balance, a.currency) ?? 0) : 0), 0);
+  const tx = TX.slice().sort((p, q) => p.booked.localeCompare(q.booked));
+  const total = tx.reduce((s, t) => s + t.a, 0);
+  let i = 0, cum = 0;
+  return inv.map(p => {
+    while (i < tx.length && tx[i].booked <= p.date) cum += tx[i++].a;
+    const invest = p.value + state.cash, bank = bankNow - (total - cum), s = sav.at(p.date);
+    return { t: p.t, date: p.date, invest, bank, savings: s.balance, total: invest + bank + s.balance,
+      value: p.value, invested: p.invested, earned: s.earned };
+  });
+}
+
+// Big transfers from other people (e.g. family) that aren't pay: the growth breakdown shows them on their own.
+// Paybacks, moves between your own accounts and anything filed as Income in Excel don't count.
+const otherMin = () => +state.settings.otherMoneyMin || 2000;   // ••• › Settings
+let otherCache = null;
+function otherMoneyIn() {
+  if (otherCache) return otherCache;
+  const plain = s => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // your name, from the connected accounts: a sender whose name shares two of its words is you
+  const names = bankAccounts().filter(a => a.source !== "statement" && a.name).map(a => plain(a.name).split(/[^a-z]+/).filter(w => w.length > 2));
+  const mine = names.length ? names.reduce((a, b) => a.filter(w => b.includes(w))) : [];
+  const isMe = n => { const w = plain(n).split(/[^a-z]+/); return mine.filter(x => w.includes(x)).length >= Math.min(2, mine.length); };
+  const between = t => TX.some(u => u.acc !== t.acc && Math.abs(u.a + t.a) < 0.01 && Math.abs(Date.parse(u.booked) - Date.parse(t.booked)) <= 4 * DAY_MS);
+  return (otherCache = TX.filter(t => t.a >= otherMin() && t.cat !== "Income" && t.cat !== "Investments" && !SPEND_CATS.includes(t.cat)
+    && !SAVINGS_RX.test(`${t.n} ${t.r}`) && !/top-?up|exchang|repayment|refund|cashback/i.test(`${t.n} ${t.r}`) && !/^to [a-z]{3}$/i.test(t.n)
+    && !isMe(t.n) && !between(t)));
+}
+
+// Split the change in net worth between two points of netWorthSeries() into where it came from
+function growthParts(a, b) {
+  const others = otherMoneyIn().filter(t => t.booked > a.date && t.booked <= b.date);
+  return { ...Money.growthSplit(a, b, others.reduce((s, t) => s + t.a, 0)), others };
+}
+function timeTicks(t0, t1) {
+  const spanDays = (t1 - t0) / DAY_MS, ticks = [];
+  if (spanDays > 500) { for (let yr = new Date(t0).getUTCFullYear() + 1; yr <= new Date(t1).getUTCFullYear(); yr++) ticks.push([Date.UTC(yr, 0, 1), String(yr)]); return ticks; }
+  if (spanDays < 45) { for (let tt = t0; tt <= t1; tt += 7 * DAY_MS) ticks.push([tt, fmtDate(new Date(tt).toISOString()).slice(0, 5)]); return ticks; }
+  const every = spanDays > 200 ? 2 : 1, d = new Date(t0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+  for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + every)) ticks.push([d.getTime(), MONTHS[d.getUTCMonth()] + (d.getUTCMonth() === 0 ? " " + d.getUTCFullYear() : "")]);
+  return ticks;
+}
+const kEur = v => v === 0 ? "0" : Math.abs(v) >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + "k €" : num(v, 0) + " €";
+
+function renderOverview(c) {
+  const nw = netWorth(c);
+  const totals = monthTotals(), keys = lastMonths(13), cur = keys[keys.length - 1];
+  const full = keys.slice(0, -1).map(k => totals.get(k) || { in: 0, out: 0 });
+  const avgOut = full.reduce((s, x) => s + x.out, 0) / full.length, avgSaved = full.reduce((s, x) => s + x.in - x.out, 0) / full.length;
+  const thisOut = (totals.get(cur) || { out: 0 }).out;
+  const pd = priceDate(), today = new Date().toLocaleDateString("sv-SE"), hasBank = TX.length > 0;
+  // saved from pay over the past 12 months, from balances (same as the growth breakdown)
+  const series = netWorthSeries(), last = series[series.length - 1];
+  const yrStart = last && series.find(p => p.t >= rangeStart("1Y", last.t));
+  const yr = yrStart && yrStart !== last ? growthParts(yrStart, last) : null;
+  const ICONS = {
+    green: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+    teal: '<path d="M3 9.5 12 4l9 5.5"/><line x1="5.5" y1="10" x2="5.5" y2="17"/><line x1="12" y1="10" x2="12" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="17"/><line x1="3" y1="20" x2="21" y2="20"/>',
+    peach: '<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+    blue: '<path d="M12 4v16"/><path d="M16 8.5c0-1.9-1.8-3-4-3s-4 1.1-4 3 1.8 2.6 4 3 4 1.1 4 3-1.8 3-4 3-4-1.1-4-3"/>'
+  };
+  const tiles = [
+    ["spending", "peach", "Spent this month", hasBank ? eur0.format(thisOut) : "—", hasBank ? `Usually about ${eur0.format(avgOut)}` : "Connect a bank to see this"],
+    yr ? ["growth", "blue", "Saved per month", `<span class="${cls(yr.pay)}">${eur0.format(yr.pay / yr.months)}</span>`, "From your pay, past year"]
+      : ["spending", "blue", "Saved per month", hasBank ? `<span class="${cls(avgSaved)}">${eur0.format(avgSaved)}</span>` : "—", "Average of the last 12 months"]
+  ];
+  document.getElementById("ov-tiles").innerHTML = tiles.map(([g, tone, l, v, n]) =>
+    `<button type="button" class="tile" data-goto="${g}" data-tone="${tone}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[tone]}</svg></span><span><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></span></button>`).join("");
+  renderNetWorthChart(nw, series);
+}
+
+function renderNetWorthChart(nw, all = netWorthSeries()) {
+  document.getElementById("nw-ranges").innerHTML = RANGES.map(([k, l]) => `<button type="button" data-nw="${k}" aria-pressed="${k === nwRange}">${l}</button>`).join("");
+  const svg = document.getElementById("nw-chart"), note = document.getElementById("hero-change"), tip = document.getElementById("nw-tip");
+  if (all.length < 2) { svg.innerHTML = ""; note.innerHTML = `<span class="hint">The history appears once live prices are loaded.</span>`; renderGrowth(null); return; }
+  const endT = all[all.length - 1].t, startT = Math.max(all[0].t, rangeStart(nwRange, endT));
+  let pts = all.filter(p => p.t >= startT);
+  if (pts.length < 2) pts = all.slice(-2);
+  const a = pts[0], b = pts[pts.length - 1], ch = b.total - a.total;
+  renderGrowth(a, b);
+  const since = { "1M": "in the past month", "6M": "in 6 months", "YTD": "this year", "1Y": "in 12 months", "3Y": "in 3 years" }[nwRange] || `since ${fmtDate(a.date)}`;
+  note.innerHTML = `<span class="hero-change${ch < 0 ? " neg" : ""}">${ch < 0 ? "▼" : "▲"} ${signed0(ch)} <span>${since}</span></span>`;
+  const W = 1000, H = 240, m = { t: 10, r: 12, b: 26, l: 56 };
+  const t0 = a.t, t1 = b.t;
+  const lo = Math.min(0, ...pts.map(p => p.total)), hi = Math.max(1, ...pts.map(p => p.total));
+  const step = niceStep((hi - lo) / 4), yMin = Math.floor(lo / step) * step, yMax = Math.ceil(hi / step) * step;
+  const x = t => m.l + (t - t0) / Math.max(1, t1 - t0) * (W - m.l - m.r);
+  const y = v => H - m.b - (v - yMin) / (yMax - yMin) * (H - m.t - m.b);
+  let g = `<defs><linearGradient id="nwfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1);stop-opacity:0.24"/><stop offset="1" style="stop-color:var(--s1);stop-opacity:0"/></linearGradient></defs>`;
+  for (let v = yMin; v <= yMax + 1e-6; v += step) {
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v === 0 ? "--axis" : "--grid"})"/>`;
+    g += `<text class="tick" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${kEur(v)}</text>`;
+  }
+  for (const [tt, label] of timeTicks(t0, t1)) g += `<text class="tick" x="${x(tt)}" y="${H - m.b + 18}" text-anchor="middle">${label}</text>`;
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.total).toFixed(1)}`).join("");
+  g += `<path d="${line} L${x(t1).toFixed(1)},${y(Math.max(0, yMin))} L${x(t0).toFixed(1)},${y(Math.max(0, yMin))} Z" fill="url(#nwfill)"/>`;
+  g += `<path d="${line}" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g += `<circle cx="${x(t1)}" cy="${y(b.total)}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+  g += `<line id="nw-xhair" y1="${m.t}" y2="${H - m.b}" stroke="var(--muted)" visibility="hidden"/><circle id="nw-dot" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  g += `<rect id="nw-hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H - m.b}" fill="transparent"/>`;
+  svg.innerHTML = g;
+  svg.setAttribute("aria-label", `Net worth over time: ${eur0.format(a.total)} on ${fmtDate(a.date)}, ${eur0.format(b.total)} on ${fmtDate(b.date)}`);
+  const hit = svg.querySelector("#nw-hit"), xh = svg.querySelector("#nw-xhair"), dot = svg.querySelector("#nw-dot");
+  const show = evt => {
+    const r = svg.getBoundingClientRect(), tt = t0 + ((evt.clientX - r.left) / r.width * W - m.l) / (W - m.l - m.r) * (t1 - t0);
+    let i0 = 0, i1 = pts.length - 1;
+    while (i1 - i0 > 1) { const mid = (i0 + i1) >> 1; (pts[mid].t <= tt ? i0 = mid : i1 = mid); }
+    const p = Math.abs(pts[i1].t - tt) < Math.abs(pts[i0].t - tt) ? pts[i1] : pts[i0], px = x(p.t), scale = r.width / W;
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", px); dot.setAttribute("cy", y(p.total)); dot.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${fmtDate(p.date)}</b><table><tr><td>Net worth</td><td>${eur.format(p.total)}</td></tr>
+      <tr><td style="color:var(--text-2)">Investments</td><td style="font-weight:400">${eur.format(p.invest)}</td></tr>
+      <tr><td style="color:var(--text-2)">Bank</td><td style="font-weight:400">${eur.format(p.bank)}</td></tr>
+      ${p.savings ? `<tr><td style="color:var(--text-2)">Savings (est.)</td><td style="font-weight:400">${eur.format(p.savings)}</td></tr>` : ""}</table>`;
+    tip.style.display = "block";
+    const tw = tip.offsetWidth; let left = px * scale + 14; if (left + tw > r.width) left = px * scale - tw - 14;
+    tip.style.left = Math.max(0, left) + "px"; tip.style.top = Math.max(0, y(p.total) * scale - 24) + "px";
+  };
+  hit.addEventListener("mousemove", show);
+  hit.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+}
+const RANGE_WORDS = { "1M": "Past month", "6M": "Past 6 months", "YTD": "This year", "1Y": "Past 12 months", "3Y": "Past 3 years" };
+function renderGrowth(a, b) {
+  const el = document.getElementById("growth"), note = document.getElementById("growth-note");
+  if (!a) { el.innerHTML = ""; note.textContent = "Appears once live prices are loaded."; return; }
+  const g = growthParts(a, b), rate = savingsHistory().rate;
+  document.getElementById("growth-rate").textContent = rate == null ? "" : ` (about ${num(rate * 100, 1)}% a year since your first move into savings)`;
+  note.innerHTML = `${RANGE_WORDS[nwRange] ? `${RANGE_WORDS[nwRange]}, since ${fmtDate(a.date)}` : `Since ${fmtDate(a.date)}`}: net worth <b class="${cls(g.change)}">${signed0(g.change)}</b>`;
+
+  const senders = {};
+  g.others.forEach(t => { senders[t.m] = (senders[t.m] || 0) + t.a; });
+  const from = Object.entries(senders).sort((x, y) => y[1] - x[1]).map(([n]) => n);
+  const parts = [
+    { key: "pay", name: "Saved from your pay", v: g.pay,
+      sub: g.months >= 1.5 ? (g.pay >= 0 ? `About ${eur0.format(g.pay / g.months)} a month` : "You spent more than came in") : "What was left after spending" },
+    { key: "other", name: "Other money in", v: g.other,
+      sub: `From ${from.slice(0, 2).map(esc).join(" and ")}${from.length > 2 ? ` and ${from.length - 2} more` : ""}`, hide: !g.others.length },
+    { key: "etf", name: "ETF gains", v: g.etf,
+      sub: Math.abs(g.putIn) < 1 ? "Change in what your funds are worth"
+        : `You put in ${eur0.format(g.putIn)}; their value went ${g.funds >= 0 ? "up" : "down"} ${eur0.format(Math.abs(g.funds))}` },
+    { key: "int", name: "Interest on savings", v: g.interest, sub: "Flexible Cash Funds, estimated" }
+  ].filter(p => !p.hide);
+
+  // floating bars: each part starts where the previous one ended
+  let run = 0;
+  parts.forEach(p => { p.from = run; run += p.v; p.to = run; });
+  const lo = Math.min(0, ...parts.map(p => Math.min(p.from, p.to))), hi = Math.max(0, g.change, ...parts.map(p => Math.max(p.from, p.to)));
+  const x = v => (v - lo) / Math.max(1, hi - lo) * 100;
+  const allUp = g.change > 0 && parts.every(p => p.v >= 0);
+  const bar = (from, to, color) => `<div class="gw-zero" style="left:${x(0)}%"></div>
+    <div class="gw-bar" style="left:${x(Math.min(from, to))}%;width:${x(Math.max(from, to)) - x(Math.min(from, to))}%;background:var(${color})"></div>`;
+  const row = (extra, color, name, sub, from, to, amount, small) => `<div class="gw-row${extra}">
+      <div class="gw-lbl">${color ? `<i class="sw" style="background:var(${color})"></i>` : `<i class="sw" style="visibility:hidden"></i>`}<div>${name}${sub ? `<small>${sub}</small>` : ""}</div></div>
+      <div class="gw-track" aria-hidden="true">${bar(from, to, color || "--neutral")}</div>
+      <div class="gw-amt">${amount}${small ? `<small>${small}</small>` : ""}</div></div>`;
+
+  const added = g.pay + g.other, made = g.etf + g.interest;
+  const sum = made >= 0 && added >= 0
+    ? `You added <b>${eur0.format(added)}</b> and your money made <b>${eur0.format(made)}</b>${g.change > 0 ? ` (${num(made / g.change * 100, 0)}% of the growth)` : ""}.`
+    : g.etf < 0 ? `Your funds lost <b>${eur0.format(-g.etf)}</b> in value${added > 0 ? (g.change < 0 ? `, more than the <b>${eur0.format(added)}</b> you added` : `, but you added <b>${eur0.format(added)}</b>`) : ""}.`
+    : added < 0 ? `Your money made <b>${eur0.format(made)}</b>, but <b>${eur0.format(-added)}</b> more went out than came in.`
+    : `You added <b>${eur0.format(added)}</b>; your money made <b>${signed0(made)}</b>.`;
+  el.innerHTML = `<p class="gw-sum">${sum}</p>` +
+    parts.map(p => row("", `--g-${p.key}`, p.name, p.sub, p.from, p.to, signed0(p.v), allUp ? `${num(p.v / g.change * 100, 0)}%` : "")).join("") +
+    row(" total", null, "Change in net worth", "", 0, g.change, `<span class="${cls(g.change)}">${signed0(g.change)}</span>`, "");
+}
+
+document.getElementById("nw-ranges").addEventListener("click", e => {
+  const bt = e.target.closest("button[data-nw]"); if (!bt) return;
+  nwRange = bt.dataset.nw; try { localStorage.setItem(STORE_KEY + "-nw", nwRange); } catch (err) {}
+  renderNetWorthChart(netWorth(compute()));
+});
+
+// ---- Pages (sidebar) ----
+const PAGES = ["overview", "investments", "spending", "transactions", "accounts", "help"];
+// Investments has two views: the portfolio, and "What if I sell?" (it used to be its own page)
+let invTab = "portfolio";
+function showInvTab(t) {
+  invTab = t;
+  document.getElementById("inv-portfolio").hidden = t !== "portfolio";
+  document.getElementById("inv-sell").hidden = t !== "sell";
+  document.querySelectorAll("#inv-tabs [data-inv]").forEach(b => { const on = b.dataset.inv === t; b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
+}
+document.getElementById("inv-tabs").addEventListener("click", e => { const b = e.target.closest("[data-inv]"); if (b) showInvTab(b.dataset.inv); });
+let page = "overview", flowRange = 12, catRange = "3M", openCat = null;
+try { page = localStorage.getItem(STORE_KEY + "-page") || "overview"; flowRange = +localStorage.getItem(STORE_KEY + "-flow") || 12; catRange = localStorage.getItem(STORE_KEY + "-cat") || "3M"; } catch (e) {}
+if (page === "tax") { page = "investments"; invTab = "sell"; }
+if (!PAGES.includes(page)) page = "overview";
+function showPage(p, scroll = true) {
+  if (p === "tax") { p = "investments"; showInvTab("sell"); }
+  page = p;
+  try { localStorage.setItem(STORE_KEY + "-page", p); } catch (e) {}
+  PAGES.forEach(x => { document.getElementById("page-" + x).hidden = x !== p; });
+  document.querySelectorAll(".nav-item").forEach(b => b.dataset.page === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  document.title = `${document.querySelector(`.nav-item[data-page="${p}"]`).textContent.trim()} – Keel`;
+  if (scroll) window.scrollTo(0, 0);
+}
+document.querySelector(".sidebar").addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) showPage(b.dataset.page); });
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]"); if (!g) return;
+  if (g.dataset.goto === "growth") document.getElementById("h-growth").scrollIntoView({ behavior: "smooth", block: "start" });
+  else if (g.dataset.goto === "health") { showPage("accounts", false); document.getElementById("health-card").scrollIntoView({ block: "start" }); }
+  else showPage(g.dataset.goto);
+});
+// ⓘ buttons and Help topics: open Help at that section
+document.addEventListener("click", e => {
+  const h = e.target.closest("[data-help]"); if (!h) return;
+  e.preventDefault();
+  const sec = document.getElementById("help-" + h.dataset.help); if (!sec) return;
+  if (page !== "help") showPage("help", false);
+  sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash");
+});
+// "Import Statement…": asks the helper that runs while the app is open (app-helper.ps1, on this computer
+// only) to show a file picker and import the files you pick. The result shows in a sheet; the app then reloads.
+let importing = false, importAdded = 0;
+const ping = () => fetch(HELPER + "/ping").catch(() => {});
+if (!DEMO) { ping(); setInterval(ping, 5 * 60000); }   // keeps the helper running while the app is open
+document.addEventListener("click", async e => {
+  if (!e.target.closest("[data-import]") || importing) return;
+  importing = true; document.querySelectorAll("[data-import]").forEach(b => b.disabled = true);
+  toast("Pick the statement in the window that just opened.");
+  let r = null;
+  try { r = await (await fetch(HELPER + "/import")).json(); } catch (err) { r = null; }
+  importing = false; document.querySelectorAll("[data-import]").forEach(b => b.disabled = false);
+  document.getElementById("toast").hidden = true;
+  if (r && r.cancelled) return;
+  const out = document.getElementById("import-out");
+  if (!r) {
+    importAdded = 0;
+    out.innerHTML = `<p>The import helper isn't running. Close Keel and open it again from its icon on the desktop or Start menu, then try again.</p>`;
+  } else if (r.error) {
+    importAdded = 0;
+    out.innerHTML = `<p class="down">Something went wrong: ${esc(r.error)}</p>`;
+  } else {
+    const files = [].concat(r.files || []);
+    importAdded = files.reduce((s, f) => s + (f.added || 0), 0);
+    out.innerHTML = files.map(f => `<p><b>${esc(f.name)}</b><br>${
+      f.kind === "unknown" ? "Not a file the app can read. It needs the Revolut credit card statement as CSV, or one of your own sheets (see Help › Statements)."
+      : f.kind === "missing" ? "Couldn't find this file."
+      : f.kind === "error" ? `Something went wrong: ${esc(f.message)}`
+      : f.added ? `${num(f.added, 0)} new transaction${f.added === 1 ? "" : "s"} added.` : "Nothing new: already imported."}</p>`).join("") +
+      (r.note ? `<p class="hint">${esc(r.note)}</p>` : "");
+  }
+  document.getElementById("import-ok").textContent = importAdded ? "Show Them" : "OK";
+  openSheet("dlg-import");
+});
+document.getElementById("import-ok").addEventListener("click", () => { if (importAdded) location.reload(); else closeSheet(document.getElementById("import-ok")); });
+
+// greeting by time of day, and the bank connection end dates in Help
+function greet() {
+  const h = new Date().getHours(), name = (state.settings.firstName || "").trim();
+  document.getElementById("greet").textContent = (h < 6 ? "Good evening" : h < 13 ? "Good morning" : h < 20 ? "Good afternoon" : "Good evening") + (name ? `, ${name}` : "");
+}
+greet();
+for (const [id, bank] of [["help-valid-rev", "Revolut"], ["help-valid-san", "Banco Santander"]]) {
+  const a = bankAccounts().find(x => x.bank === bank && x.validUntil); if (a) document.getElementById(id).textContent = fmtDate(a.validUntil);
+}
+
+// ---- Sheets, menu and confirmation toasts ----
+function openSheet(id) {
+  const d = document.getElementById(id);
+  d.querySelectorAll(".msg").forEach(m => { m.textContent = ""; });
+  if (id === "dlg-trade") {
+    const f = document.getElementById("tx-form"); f.reset(); f.date.value = new Date().toLocaleDateString("sv-SE");
+    editingTrade = null; document.getElementById("dlg-trade-title").textContent = "Add Trade"; f.querySelector("[type=submit]").textContent = "Add Trade";
+  }
+  if (id === "dlg-funds") renderFundsList();
+  if (id === "dlg-settings") fillSettings();
+  if (id === "dlg-cash") document.querySelector("#cash-form [name=cash]").value = num(state.cash);
+  if (id === "dlg-balance" && !d.dataset.editing) {
+    const f = document.getElementById("manual-form"); f.reset(); f.mid.value = ""; f.currency.value = "EUR";
+    document.getElementById("dlg-balance-title").textContent = "Add Balance";
+  }
+  delete d.dataset.editing;
+  closeMenu();
+  d.showModal();
+}
+function closeSheet(el) { const d = el.closest("dialog"); if (d) d.close(); }
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o) openSheet(o.dataset.open);
+  const c = e.target.closest("[data-close]"); if (c) closeSheet(c);
+});
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));   // click outside closes
+const moreBtn = document.getElementById("more-btn"), moreMenu = document.getElementById("more-menu");
+function closeMenu() { moreMenu.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); }
+moreBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  const open = moreMenu.hidden; moreMenu.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open));
+  if (open) moreMenu.querySelector("button").focus();
+});
+document.addEventListener("click", e => { if (!moreMenu.hidden && !e.target.closest("#more-menu")) closeMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !moreMenu.hidden) { closeMenu(); moreBtn.focus(); } });
+let toastTimer = null;
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+function renderBank() {
+  renderAccounts();
+  renderFlow();
+  renderCats();
+  renderTxList();
+}
+
+function renderAccounts() {
+  const el = document.getElementById("accounts"), banner = document.getElementById("bank-banner");
+  const accs = bankAccounts(), manual = state.manual || [];
+  const typeName = { CACC: "Current account", SVGS: "Savings account", CARD: "Credit card", LOAN: "Loan" };
+  let rows = accs.map(a => {
+    const e = toEur(a.balance, a.currency);
+    const status = a.status ? esc(a.status) + (a.status !== "closed" ? ` · <button type="button" class="link-btn" data-fixed="${esc(fixedKey(a.bank))}">Update</button>` : "") : a.source === "statement"
+      ? `from your statements, up to ${a.balanceDate ? fmtDate(a.balanceDate) : "—"}`
+      : `connected until ${fmtDate(a.validUntil)}${a.lastFetch ? ` · updated ${fmtStamp(a.lastFetch)}` : ""}`;
+    return `<div class="acct-row"><i class="sw" style="background:${a.type === "CARD" ? "var(--s2)" : "var(--s1)"}"></i>
+      <div class="name">${esc(a.bank)} · ${typeName[a.type] || "Account"}
+        <small>${esc(a.currency)}${a.ibanLast4 ? ` ·· ${esc(a.ibanLast4)}` : ""} · ${status}${a.error ? ` · <span class="down">couldn't refresh</span>` : ""}</small></div>
+      <div class="amt">${a.balance == null ? "—" : money(a.balance, a.currency)}${a.currency !== "EUR" && e != null ? `<small>≈ ${eur.format(e)}</small>` : ""}</div></div>`;
+  }).join("");
+  const extra = extraBalances();
+  rows += extra.map(m => {
+    const e = toEur(m.amount, m.currency);
+    return `<div class="acct-row"><i class="sw" style="background:var(--s1);opacity:.55"></i>
+      <div class="name">${esc(m.name)}<small>${esc(m.currency)} · ${m.estimated
+        ? `estimated: ${money(m.checked, m.currency)} on ${fmtDate(m.checkedAt)}${m.apy ? ` + ${num(m.apy, 2)}% a year` : ""}${m.followsTransfers ? " + transfers since" : ""}`
+        : `checked on ${fmtDate(m.checkedAt)}${m.apy ? ` · ${num(m.apy, 2)}% a year, kept up to date` : ""}`}
+        · <button type="button" class="link-btn" data-sav="${esc(m.name)}">Update</button></small></div>
+      <div class="amt">${money(m.amount, m.currency)}${m.currency !== "EUR" ? `<small>${e == null ? "no exchange rate" : "≈ " + eur.format(e)}</small>` : ""}</div></div>`;
+  }).join("");
+  rows += manual.map(m => {
+    const e = toEur(m.amount, m.currency);
+    return `<div class="acct-row"><i class="sw" style="background:var(--axis)"></i>
+      <div class="name">${esc(m.name)}<small>Entered by you on ${fmtDate(m.updated)} · <button type="button" class="link-btn" data-edit="${esc(m.id)}">Update</button><button type="button" class="link-btn" data-del="${esc(m.id)}">Remove</button></small></div>
+      <div class="amt">${money(m.amount, m.currency)}${m.currency !== "EUR" ? `<small>${e == null ? "no exchange rate" : "≈ " + eur.format(e)}</small>` : ""}</div></div>`;
+  }).join("");
+  if (!rows) rows = `<p class="hint" style="font-size:14px">No bank connected yet.</p>`;
+  const c = compute(), nw = netWorth(c);
+  el.innerHTML = rows + (accs.length || manual.length || extra.length ? `<div class="acct-total"><span>Total in bank &amp; savings</span><span>${eur.format(nw.bank + nw.other)}</span></div>` : "");
+  document.getElementById("degiro-acct").innerHTML = `
+    <div class="acct-row"><i class="sw" style="background:var(--f1)"></i><div class="name">Investments<small>${Object.keys(state.funds).length} funds · prices from ${fmtDate(priceDate())}</small></div><div class="amt">${eur.format(c.value)}</div></div>
+    <div class="acct-row"><i class="sw" style="background:var(--axis)"></i><div class="name">Cash<small>Entered by you · <button type="button" class="link-btn" data-open="dlg-cash">Update</button></small></div><div class="amt">${eur.format(state.cash)}</div></div>`;
+
+  // connection expiry warning
+  const soonest = accs.map(a => a.validUntil).filter(Boolean).sort()[0];
+  const days = soonest ? (Date.parse(soonest) - Date.now()) / DAY_MS : null;
+  const bankName = accs.length ? accs[0].bank : "";
+  if (days != null && days < 0) {
+    banner.style.display = "block";
+    banner.textContent = `Your ${bankName} connection has expired, so bank data isn't updating. To renew it: open the Start menu, type “Reconnect ${bankName}” and approve in the ${bankName} app (2 minutes).`;
+  } else if (days != null && days < 14) {
+    banner.style.display = "block";
+    banner.textContent = `Your ${bankName} connection ends on ${fmtDate(soonest)}. To renew it any time: open the Start menu, type “Reconnect ${bankName}” and approve in the ${bankName} app (2 minutes).`;
+  } else banner.style.display = "none";
+}
+
+function monthTotals() {
+  const m = new Map();
+  for (const t of TX) {
+    const cat = categoryOf(t), k = t.d.slice(0, 7);
+    if (!m.has(k)) m.set(k, { in: 0, out: 0 });
+    if (IN_CATS.includes(cat)) m.get(k).in += t.a;
+    else if (SPEND_CATS.includes(cat)) m.get(k).out -= t.a;
+  }
+  return m;
+}
+const monthLabel = (k, long) => { const [y, mo] = k.split("-"); return MONTHS[+mo - 1] + (long || mo === "01" ? " " + y : ""); };
+function lastMonths(n) {
+  const out = [], d = new Date(); d.setDate(1);
+  for (let i = n - 1; i >= 0; i--) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`); }
+  return out;
+}
+
+function renderFlow() {
+  document.getElementById("flow-ranges").innerHTML = [[12, "12 months"], [24, "24 months"]].map(([k, l]) =>
+    `<button type="button" data-flow="${k}" aria-pressed="${k === flowRange}">${l}</button>`).join("");
+  const svg = document.getElementById("flow-chart"), note = document.getElementById("flow-note");
+  if (!TX.length) { svg.innerHTML = ""; note.textContent = "Connect a bank to see this."; return; }
+  const totals = monthTotals(), keys = lastMonths(flowRange), cur = keys[keys.length - 1];
+  const data = keys.map(k => ({ k, ...(totals.get(k) || { in: 0, out: 0 }) }));
+  const full = data.slice(0, -1), avg = f => full.reduce((s, x) => s + x[f], 0) / Math.max(1, full.length);
+  const aIn = avg("in"), aOut = avg("out");
+  // "in − out" by category, not "saved": Overview's "Saved from your pay" is worked out from balances
+  note.innerHTML = `Average per month (last ${full.length} full months): in ${eur0.format(aIn)} · out ${eur0.format(aOut)} · in − out <span class="${cls(aIn - aOut)}">${signed0(aIn - aOut)}</span>`;
+  document.getElementById("flow-table").innerHTML = `<div class="table-scroll"><table class="subtable"><thead><tr><th>Month</th><th class="num">Money in</th><th class="num">Money out</th><th class="num">In − out</th></tr></thead><tbody>${
+    data.slice().reverse().map(x => `<tr><td>${monthLabel(x.k, true)}${x.k === cur ? " (so far)" : ""}</td><td class="num">${eur0.format(x.in)}</td><td class="num">${eur0.format(x.out)}</td><td class="num ${cls(x.in - x.out)}">${signed0(x.in - x.out)}</td></tr>`).join("")}</tbody></table></div>`;
+
+  const W = 1000, H = 300, m = { t: 12, r: 8, b: 28, l: 56 };
+  const maxY = Math.max(1, ...data.map(x => Math.max(x.in, x.out)));
+  const step = niceStep(maxY / 4), yMax = Math.ceil(maxY / step) * step;
+  const y = v => H - m.b - Math.max(0, v) / yMax * (H - m.t - m.b);
+  const slot = (W - m.l - m.r) / data.length, bw = Math.min(26, (slot - 10) / 2);
+  const bar = (x, v, color, op) => {
+    const top = y(v), h = H - m.b - top, r = Math.min(4, h, bw / 2);
+    if (h <= 0.5) return "";
+    return `<path d="M${x},${H - m.b} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${H - m.b} Z" fill="var(${color})" opacity="${op}"/>`;
+  };
+  let g = "";
+  for (let v = 0; v <= yMax + 1e-6; v += step) {
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--grid" : "--axis"})"/>`;
+    g += `<text class="tick" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v ? (v >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + "k €" : num(v, 0) + " €") : "0"}</text>`;
+  }
+  const every = data.length > 12 ? 3 : 1;
+  const sel = catRange.startsWith("M:") ? catRange.slice(2) : null;   // the month picked by clicking a bar
+  data.forEach((x, i) => {
+    const cx = m.l + slot * i + slot / 2, op = sel ? (x.k === sel ? 1 : 0.3) : x.k === cur ? 0.5 : 1;
+    if (x.k === sel) g += `<rect x="${m.l + slot * i + 2}" y="${m.t}" width="${slot - 4}" height="${H - m.t - m.b}" rx="8" fill="var(--seg)"/>`;
+    g += bar(cx - bw - 1, x.in, "--s1", op) + bar(cx + 1, x.out, "--s2", op);
+    if (i % every === 0 || x.k === cur || x.k === sel) g += `<text class="tick" x="${cx}" y="${H - m.b + 18}" text-anchor="middle"${x.k === sel ? ' style="fill:var(--text);font-weight:600"' : ""}>${x.k === cur ? "This month" : monthLabel(x.k)}</text>`;
+    g += `<rect class="flow-hit" data-i="${i}" x="${m.l + slot * i}" y="${m.t}" width="${slot}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer" tabindex="0" role="button" aria-pressed="${x.k === sel}" aria-label="${monthLabel(x.k, true)}: in ${eur0.format(x.in)}, out ${eur0.format(x.out)}. Show this month's categories"/>`;
+  });
+  svg.innerHTML = g;
+  svg.onclick = e => { const hit = e.target.closest(".flow-hit"); if (hit) selectMonth(data[+hit.dataset.i].k); };
+  svg.onkeydown = e => { const hit = e.target.closest(".flow-hit"); if (hit && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectMonth(data[+hit.dataset.i].k); } };
+  const tip = document.getElementById("flow-tip");
+  svg.onmousemove = e => {
+    const hit = e.target.closest(".flow-hit"); if (!hit) { tip.style.display = "none"; return; }
+    const x = data[+hit.dataset.i], saved = x.in - x.out, r = svg.getBoundingClientRect(), scale = r.width / W;
+    tip.innerHTML = `<b>${monthLabel(x.k, true)}${x.k === cur ? " (so far)" : ""}</b><table>
+      <tr><td><i class="sw" style="background:var(--s1)"></i> In</td><td>${eur.format(x.in)}</td></tr>
+      <tr><td><i class="sw" style="background:var(--s2)"></i> Out</td><td>${eur.format(x.out)}</td></tr>
+      <tr><td>In − out</td><td class="${cls(saved)}">${signed(saved)}</td></tr></table>
+      <div style="color:var(--muted);font-size:12px;margin-top:4px">${x.k === sel ? "Click to show all months again" : "Click to see this month's categories"}</div>`;
+    tip.style.display = "block";
+    const left = (m.l + slot * (+hit.dataset.i + 1)) * scale + 8, tw = tip.offsetWidth;
+    tip.style.left = (left + tw > r.width ? (m.l + slot * +hit.dataset.i) * scale - tw - 8 : left) + "px";
+    tip.style.top = Math.max(0, y(Math.max(x.in, x.out)) * scale - 10) + "px";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; };
+}
+
+// Clicking a month on "Money in vs. out" filters "Spending by category" to that month; clicking it again
+// (or the month chip) goes back to the period you had before. The month itself isn't remembered.
+let catBefore = null;
+function selectMonth(k) {
+  if (k && catRange !== "M:" + k) { if (!catRange.startsWith("M:")) catBefore = catRange; catRange = "M:" + k; }
+  else { catRange = catBefore || "3M"; catBefore = null; }
+  openCat = null;
+  renderFlow(); renderCats();
+  if (catRange.startsWith("M:")) {
+    const card = document.getElementById("cats").closest(".card"), r = card.getBoundingClientRect();
+    if (r.top > innerHeight - 120) card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+}
+
+function catPeriod() {
+  const now = new Date(), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  if (catRange.startsWith("M:")) {
+    const [y, mo] = catRange.slice(2).split("-").map(Number), end = new Date(y, mo, 0);
+    const isNow = y === now.getFullYear() && mo === now.getMonth() + 1;
+    return { from: `${catRange.slice(2)}-01`, to: iso(isNow ? now : end), months: 1, label: monthLabel(catRange.slice(2), true) + (isNow ? " so far" : "") };
+  }
+  if (catRange === "THIS") return { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(now), months: 1, label: "This month so far" };
+  if (catRange === "LAST") return { from: iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: iso(new Date(now.getFullYear(), now.getMonth(), 0)), months: 1, label: monthLabel(iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)).slice(0, 7), true) };
+  const n = catRange === "12M" ? 12 : 3;
+  return { from: iso(new Date(now.getFullYear(), now.getMonth() - n, now.getDate() + 1)), to: iso(now), months: n, label: `Last ${n} months` };
+}
+
+function renderCats() {
+  document.getElementById("cat-ranges").innerHTML = [["THIS", "This month"], ["LAST", "Last month"], ["3M", "3 months"], ["12M", "12 months"]].map(([k, l]) =>
+    `<button type="button" data-cat="${k}" aria-pressed="${k === catRange}">${l}</button>`).join("") +
+    (catRange.startsWith("M:") ? `<button type="button" data-cat="CLEAR" aria-pressed="true" aria-label="Show all months again">${monthLabel(catRange.slice(2), true)} ✕</button>` : "");
+  const el = document.getElementById("cats"), note = document.getElementById("cat-note");
+  if (!TX.length) { el.innerHTML = ""; note.textContent = ""; return; }
+  // main category -> subcategory -> detail, like a pivot table
+  const p = catPeriod(), sums = {}, tree = {};
+  for (const t of TX) {
+    if (t.d < p.from || t.d > p.to) continue;
+    sums[t.cat] = (sums[t.cat] || 0) + t.a;
+    const c = (tree[t.cat] = tree[t.cat] || {});
+    const s = (c[t.sub] = c[t.sub] || { total: 0, kids: {}, merchants: {} });
+    s.total += t.a;
+    if (t.detail) s.kids[t.detail] = (s.kids[t.detail] || 0) + t.a;
+    else { const mm = (s.merchants[t.m] = s.merchants[t.m] || { n: 0, total: 0 }); mm.n++; mm.total += t.a; }
+  }
+  const spend = SPEND_CATS.map(cat => ({ cat, v: -(sums[cat] || 0) })).filter(x => Math.abs(x.v) >= 0.5).sort((a, b) => b.v - a.v);
+  const totalSpend = spend.reduce((s, x) => s + x.v, 0);
+  note.innerHTML = `${p.label}: spent <b>${eur0.format(totalSpend)}</b>` + (p.months > 1 ? ` · about ${eur0.format(totalSpend / p.months)} a month` : "");
+  const maxV = Math.max(1, ...spend.map(x => x.v));
+  const shown = v => (v < 0 ? "−" : "") + eur.format(Math.abs(v));
+  const detail = cat => {
+    const sign = SPEND_CATS.includes(cat) ? -1 : 1;   // spending shown as a positive amount
+    const subs = Object.entries(tree[cat] || {}).sort((a, b) => (a[0] === "") - (b[0] === "") || sign * (b[1].total - a[1].total));
+    let rows = "";
+    for (const [sub, s] of subs) {
+      rows += `<tr><td><b>${sub ? esc(sub) : `<span style="color:var(--muted)">No subcategory</span>`}</b></td><td class="num"><b>${shown(sign * s.total)}</b></td></tr>`;
+      for (const [d, v] of Object.entries(s.kids).sort((a, b) => sign * (b[1] - a[1])))
+        rows += `<tr><td style="padding-left:24px">${esc(d)}</td><td class="num">${shown(sign * v)}</td></tr>`;
+      const ms = Object.entries(s.merchants).sort((a, b) => sign * (b[1].total - a[1].total));
+      for (const [m, x] of ms.slice(0, sub ? 3 : 8))
+        rows += `<tr><td style="padding-left:24px;color:var(--text-2)">${esc(m)} <span style="color:var(--muted)">· ${x.n} ${x.n === 1 ? "payment" : "payments"}</span></td><td class="num" style="color:var(--text-2)">${shown(sign * x.total)}</td></tr>`;
+      if (ms.length > (sub ? 3 : 8)) rows += `<tr><td style="padding-left:24px;color:var(--muted)" colspan="2">…and ${ms.length - (sub ? 3 : 8)} more</td></tr>`;
+    }
+    return `<div class="cat-detail"><table class="subtable"><tbody>${rows}</tbody></table></div>`;
+  };
+  const row = (cat, barV, muted, extra) => `<div class="cat-row${muted ? " muted" : ""}" data-open="${esc(cat)}" role="button" tabindex="0" aria-expanded="${openCat === cat}">
+      <span class="lbl-txt">${esc(cat)}</span><div><div class="cat-bar" style="width:${Math.max(0, barV) * 100}%"></div></div>
+      <span class="cat-amt">${extra}</span></div>${openCat === cat ? detail(cat) : ""}`;
+  let html = spend.map(x => row(x.cat, x.v / maxV, false,
+    `${(x.v < 0 ? "−" : "") + eur0.format(Math.abs(x.v))}<small>${totalSpend > 0 && x.v > 0 ? num(x.v / totalSpend * 100, 0) + "%" : x.v < 0 ? "paid back" : ""}${p.months > 1 ? ` · ${eur0.format(x.v / p.months)}/mo` : ""}</small>`)).join("");
+  if (!spend.length) html = `<p class="hint" style="font-size:14px">No spending in this period.</p>`;
+  const others = [...IN_CATS, ...SKIP_CATS].filter(cat => sums[cat]);
+  const maxO = Math.max(1, ...others.map(cat => Math.abs(sums[cat])));
+  if (others.length) {
+    html += `<div class="cat-group">Not counted as spending</div>` + others.map(cat => row(cat, Math.abs(sums[cat]) / maxO, true,
+      `${sums[cat] >= 0 ? "+" : "−"}${eur.format(Math.abs(sums[cat]))}<small>${IN_CATS.includes(cat) ? "money in" : "net moved"}</small>`)).join("");
+  }
+  el.innerHTML = html;
+}
+
+document.getElementById("flow-ranges").addEventListener("click", e => {
+  const b = e.target.closest("button[data-flow]"); if (!b) return;
+  flowRange = +b.dataset.flow; try { localStorage.setItem(STORE_KEY + "-flow", flowRange); } catch (err) {}
+  renderFlow();
+});
+document.getElementById("cat-ranges").addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]"); if (!b) return;
+  if (b.dataset.cat === "CLEAR") return selectMonth(null);
+  const hadMonth = catRange.startsWith("M:");
+  catRange = b.dataset.cat; catBefore = null; try { localStorage.setItem(STORE_KEY + "-cat", catRange); } catch (err) {}
+  renderCats();
+  if (hadMonth) renderFlow();   // un-highlight the month
+});
+const cats = document.getElementById("cats");
+cats.addEventListener("click", e => {
+  if (e.target.closest(".cat-detail")) return;
+  const r = e.target.closest(".cat-row"); if (!r) return;
+  openCat = openCat === r.dataset.open ? null : r.dataset.open;
+  renderCats();
+});
+cats.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("cat-row")) { e.preventDefault(); e.target.click(); } });
+
+// ---- Transactions list (to change categories, subcategories, details or notes, use Transactions.xlsx) ----
+let txlLimit = 100, txlOpen = null, txlSort = "date";
+function initTxFilters() {
+  const years = [...new Set(TX.map(t => t.d.slice(0, 4)))].sort().reverse();
+  document.getElementById("txl-period").innerHTML = [["ALL", "All time"], ["THIS", "This month"], ["LAST", "Last month"], ["3M", "Last 3 months"], ["12M", "Last 12 months"], ...years.map(y => [y, y])]
+    .map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+  const opt = list => list.map(c => `<option>${esc(c)}</option>`).join("");
+  document.getElementById("txl-cat").innerHTML = `<option value="">All categories</option><option value="@spend">All spending</option>` +
+    `<optgroup label="Spending">${opt(SPEND_CATS)}</optgroup><optgroup label="Money in">${opt(IN_CATS)}</optgroup><optgroup label="Not counted">${opt(SKIP_CATS)}</optgroup>`;
+}
+function txlPeriod(v) {
+  const now = new Date(), iso = d => d.toLocaleDateString("sv-SE");
+  if (v === "ALL") return ["0000", "9999"];
+  if (/^\d{4}$/.test(v)) return [`${v}-01-01`, `${v}-12-31`];
+  if (v === "THIS") return [iso(new Date(now.getFullYear(), now.getMonth(), 1)), "9999"];
+  if (v === "LAST") return [iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), iso(new Date(now.getFullYear(), now.getMonth(), 0))];
+  const n = v === "12M" ? 12 : 3;
+  return [iso(new Date(now.getFullYear(), now.getMonth() - n, now.getDate() + 1)), "9999"];
+}
+function txlFiltered() {
+  const q = document.getElementById("txl-q").value.trim().toLowerCase();
+  const [from, to] = txlPeriod(document.getElementById("txl-period").value);
+  const cat = document.getElementById("txl-cat").value, dir = document.getElementById("txl-dir").value, st = document.getElementById("txl-status").value;
+  const out = TX.filter(t => {
+    if (t.d < from || t.d > to) return false;
+    if (dir === "in" && t.a <= 0 || dir === "out" && t.a >= 0) return false;
+    if (q && !`${t.m} ${t.n} ${t.r} ${t.sub} ${t.detail} ${t.note}`.toLowerCase().includes(q)) return false;
+    if (cat === "@spend" ? !SPEND_CATS.includes(t.cat) : cat && t.cat !== cat) return false;
+    if (st === "todo" && t.mine || st === "done" && !t.mine) return false;
+    return true;
+  });
+  const key = { "date": t => t.d + t.time, "amount": t => t.a };
+  const [field, dirn] = txlSort.startsWith("-") ? [txlSort.slice(1), 1] : [txlSort, -1];   // newest / biggest first by default
+  return out.sort((x, y) => { const a = key[field](x), b = key[field](y); return (a < b ? -1 : a > b ? 1 : 0) * dirn; });
+}
+
+function renderTxList() {
+  const table = document.getElementById("txl"), info = document.getElementById("txl-note");
+  if (!TX.length) { table.innerHTML = ""; info.textContent = "Connect a bank to see your transactions."; return; }
+  const rows = txlFiltered(), shown = rows.slice(0, txlLimit);
+  const sumIn = rows.reduce((s, t) => s + Math.max(0, t.a), 0), sumOut = rows.reduce((s, t) => s + Math.min(0, t.a), 0);
+  const mine = TX.reduce((n, t) => n + (t.mine ? 1 : 0), 0);
+  info.innerHTML = `${num(rows.length, 0)} transactions · out ${eur.format(Math.abs(sumOut))} · in ${eur.format(sumIn)} &nbsp;·&nbsp; ${num(mine, 0)} of ${num(TX.length, 0)} sorted by you in Excel` +
+    (BANKDATA.learnedMerchants ? ` · ${num(BANKDATA.learnedMerchants, 0)} merchants learned from your choices` : "") +
+    (BANKDATA.learnedUsed ? `<br>${num(BANKDATA.learnedUsed, 0)} new transactions were sorted using your earlier choices.` : "") +
+    (BANKDATA.excelNote ? `<br><span${excelWaiting() ? "" : ` class="down"`}>${esc(BANKDATA.excelNote)}</span>` : "");
+  const accNames = bankAccounts().map(a => a.label || `${a.bank} ${a.currency}`);
+  const arrow = f => txlSort === f ? " ↓" : txlSort === "-" + f ? " ↑" : "";
+  table.innerHTML = `<thead><tr><th><button type="button" class="tx-name" data-sort="date">Date${arrow("date")}</button></th><th>Merchant / person · description</th>
+      <th class="num"><button type="button" class="tx-name" data-sort="amount">Amount${arrow("amount")}</button></th><th>Category › subcategory › detail</th><th>My note</th></tr></thead><tbody>` +
+    shown.map(t => {
+      const desc = t.memo || (t.r && t.r !== t.n ? t.r : "");
+      const path = [t.cat, t.sub, t.detail].filter(Boolean).map(esc).join(" › ");
+      let html = `<tr>
+        <td>${fmtDate(t.d)}${t.time ? `<span class="sub">${t.time}</span>` : ""}</td>
+        <td class="who"><button type="button" class="tx-name" data-open-tx="${esc(t.ref)}">${esc(t.m)}</button>${desc ? `<span class="sub">${esc(desc.slice(0, 90))}</span>` : ""}</td>
+        <td class="num ${t.a > 0 ? "up" : ""}">${t.a > 0 ? "+" : "−"}${eur.format(Math.abs(t.a))}</td>
+        <td style="white-space:normal">${path}${t.mine ? "" : ` <span class="st" title="Guessed automatically">· guess</span>`}</td>
+        <td style="white-space:normal;min-width:120px">${esc(t.note)}</td></tr>`;
+      if (txlOpen === t.ref) {
+        html += `<tr class="tx-detail"><td colspan="5"><dl>
+          <dt>Name</dt><dd>${esc(t.n || "—")}</dd>
+          <dt>Description</dt><dd>${esc(t.r || "—")}</dd>
+          <dt>Account</dt><dd>${esc(accNames[t.acc] || "—")}</dd>
+          ${t.booked !== t.d ? `<dt>Booked by the bank</dt><dd>${fmtDate(t.booked)}</dd>` : ""}
+          ${t.cur !== "EUR" ? `<dt>Original amount</dt><dd>${money(t.orig, t.cur)}</dd>` : ""}
+          <dt>ID (column L in Excel)</dt><dd>${esc(t.ref)}</dd></dl></td></tr>`;
+      }
+      return html;
+    }).join("") + `</tbody>`;
+  if (!rows.length) table.innerHTML += `<tbody><tr><td colspan="5" class="hint" style="font-size:14px">No transactions match these filters.</td></tr></tbody>`;
+  const more = document.getElementById("txl-more");
+  more.hidden = rows.length <= txlLimit;
+  more.textContent = `Show ${Math.min(100, rows.length - txlLimit)} more (${num(rows.length - txlLimit, 0)} left)`;
+}
+
+["txl-q", "txl-period", "txl-cat", "txl-dir", "txl-status"].forEach(id =>
+  document.getElementById(id).addEventListener(id === "txl-q" ? "input" : "change", () => { txlLimit = 100; renderTxList(); }));
+document.getElementById("txl-more").addEventListener("click", () => { txlLimit += 100; renderTxList(); });
+document.getElementById("txl").addEventListener("click", e => {
+  const open = e.target.closest("[data-open-tx]"), sort = e.target.closest("[data-sort]");
+  if (open) { txlOpen = txlOpen === open.dataset.openTx ? null : open.dataset.openTx; renderTxList(); }
+  if (sort) { const f = sort.dataset.sort; txlSort = txlSort === f ? "-" + f : f; renderTxList(); }
+});
+// manual balances (savings and pockets the bank doesn't share)
+// savings the bank doesn't share (Flexible Cash Funds): you check them in the Revolut app and type them in here
+document.getElementById("accounts").addEventListener("click", e => {
+  const b = e.target.closest("[data-sav]"); if (!b) return;
+  const m = extraBalances().find(x => x.name === b.dataset.sav); if (!m) return;
+  const f = document.getElementById("sav-form");
+  f.name.value = m.name; f.amount.value = num(m.amount); f.apy.value = m.apy != null ? num(m.apy, 2) : "";
+  document.getElementById("dlg-sav-title").textContent = `Update ${m.name}`;
+  document.getElementById("sav-cur").textContent = m.currency;
+  openSheet("dlg-sav"); f.amount.focus(); f.amount.select();
+});
+document.getElementById("sav-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, amount = parseAmount(f.amount.value), apy = f.apy.value.trim() ? parseNum(f.apy.value) : null;
+  if (isNaN(amount) || amount < 0 || (apy != null && isNaN(apy))) return say("sav-msg", "Please check the amount and the yearly rate.", false);
+  state.savingsChecks = { ...(state.savingsChecks || {}), [f.name.value]: { amount, apy, checkedAt: new Date().toLocaleDateString("sv-SE") } };
+  save(); savingsCache = null; render();
+  closeSheet(f); toast(`Saved. ${f.name.value} is now ${num(amount)} as of today.`);
+});
+document.getElementById("accounts").addEventListener("click", e => {
+  const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+  const list = state.manual || [];
+  if (ed) {
+    const m = list.find(x => x.id === ed.dataset.edit); if (!m) return;
+    const f = document.getElementById("manual-form");
+    f.mid.value = m.id; f.label.value = m.name; f.amount.value = num(m.amount); f.currency.value = m.currency;
+    const d = document.getElementById("dlg-balance");
+    document.getElementById("dlg-balance-title").textContent = "Update Balance";
+    d.dataset.editing = "1"; openSheet("dlg-balance"); f.amount.focus(); f.amount.select();
+  }
+  if (del) {
+    const m = list.find(x => x.id === del.dataset.del); if (!m || !confirm(`Remove “${m.name}”?`)) return;
+    state.manual = list.filter(x => x.id !== m.id); save(); render();
+  }
+});
+document.getElementById("manual-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, amount = parseAmount(f.amount.value), name = f.label.value.trim();
+  if (!name || isNaN(amount)) return say("manual-msg", "Please enter a name and an amount.", false);
+  const item = { id: f.mid.value || Date.now().toString(36), name, amount, currency: f.currency.value, updated: new Date().toLocaleDateString("sv-SE") };
+  state.manual = (state.manual || []).filter(x => x.id !== item.id).concat([item]);
+  save(); render();
+  closeSheet(f); toast(`Saved “${name}”.`);
+  f.reset(); f.mid.value = ""; f.currency.value = "EUR";
+});
+
+// ---- Update panel ----
+function renderForms() {
+  document.getElementById("manual-cur").innerHTML = ["EUR", ...Object.keys(FX)].map(c => `<option>${c}</option>`).join("");
+  document.getElementById("calc-sym").innerHTML = `<option value="BOTH">${Object.keys(state.funds).length > 2 ? "All funds" : "Both funds"}</option>` +
+    Object.keys(state.funds).map(s => `<option value="${s}">${esc(state.funds[s].short)}</option>`).join("");
+  const syms = Object.keys(state.funds);
+  document.getElementById("tx-sym").innerHTML = syms.map(s => `<option value="${s}">${esc(state.funds[s].short)} (${s})</option>`).join("");
+  document.querySelector("#tx-form [name=date]").value = new Date().toISOString().slice(0, 10);
+  document.querySelector("#cash-form [name=cash]").value = num(state.cash);
+}
+// messages inside a sheet stay there (e.g. a typo); others become a short confirmation at the bottom
+const say = (id, text, ok) => {
+  const m = document.getElementById(id);
+  if (!m) return toast(text);
+  m.textContent = text; m.className = "msg full " + (ok ? "up" : "down");
+};
+
+// ---- Trades: add, edit, delete ----
+let editingTrade = null;   // id of the trade being edited, or null when adding
+document.getElementById("tx-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const qty = parseNum(fd.get("qty")), price = parseNum(fd.get("price")), fee = parseNum(fd.get("fee") || "0");
+  if (!(qty > 0) || !(price > 0) || isNaN(fee) || fee < 0) return say("tx-msg", "Please check quantity, price and fees.", false);
+  if (!fd.get("date")) return say("tx-msg", "Please enter the date of the trade.", false);
+  const sym = fd.get("sym"), sell = fd.get("type") === "sell";
+  const old = editingTrade ? state.transactions.find(t => t.id === editingTrade) : null;
+  if (sell) {
+    const have = compute().pos[sym].qty - (old && old.sym === sym ? old.qty * splitFactor(old.sym, old.date) : 0);
+    if (qty * splitFactor(sym, fd.get("date")) > have + 1e-9) return say("tx-msg", `You only have ${num(have, 0)} shares of ${state.funds[sym].short}.`, false);
+  }
+  const trade = { id: old ? old.id : newId(), date: fd.get("date"), sym, qty: sell ? -qty : qty, price, fee: fee || 0 };
+  if (old && old.orderId) trade.orderId = old.orderId;
+  state.transactions = old ? state.transactions.map(t => t.id === old.id ? trade : t) : state.transactions.concat([trade]);
+  save(); render(); closeSheet(e.target);
+  toast(old ? "Trade updated." : `Added: ${sell ? "sold" : "bought"} ${num(qty, 0)} ${state.funds[sym].short} at ${eurPrice(price)}. If your cash changed, update it from the ••• menu.`);
+  editingTrade = null;
+});
+document.getElementById("transactions").addEventListener("click", e => {
+  const ed = e.target.closest("[data-trade-edit]"), del = e.target.closest("[data-trade-del]");
+  const t = state.transactions.find(x => x.id === (ed || del || {}).dataset?.[ed ? "tradeEdit" : "tradeDel"]);
+  if (!t) return;
+  if (del) {
+    const f = state.funds[t.sym];
+    if (!confirm(`Delete this trade? ${fmtDate(t.date)}: ${t.qty >= 0 ? "bought" : "sold"} ${num(Math.abs(t.qty), 0)} ${f ? f.short : t.sym} at ${eurPrice(t.price)}.\n\nYou can undo it by adding it again (or from your data history).`)) return;
+    state.transactions = state.transactions.filter(x => x.id !== t.id);
+    save(); render(); toast("Trade deleted.");
+    return;
+  }
+  openSheet("dlg-trade");
+  const f = document.getElementById("tx-form");
+  editingTrade = t.id;
+  f.date.value = t.date; f.type.value = t.qty >= 0 ? "buy" : "sell"; f.sym.value = t.sym;
+  f.qty.value = num(Math.abs(t.qty), Math.abs(t.qty) % 1 ? 4 : 0); f.price.value = String(t.price).replace(".", ","); f.fee.value = String(t.fee || 0).replace(".", ",");
+  document.getElementById("dlg-trade-title").textContent = "Edit Trade"; f.querySelector("[type=submit]").textContent = "Save Trade";
+});
+
+// ---- DEGIRO import: you pick DEGIRO's Transactions export (CSV); new trades are shown first, then added ----
+let degiroNew = [];
+document.getElementById("btn-degiro").addEventListener("click", () => { closeMenu(); document.getElementById("degiro-file").click(); });
+document.getElementById("degiro-file").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  const r = DegiroImport.parseDegiro(await file.text(), state.funds, state.transactions, splitFactor);
+  const out = document.getElementById("degiro-out"), add = document.getElementById("degiro-add");
+  degiroNew = r.ok ? r.trades : [];
+  if (!r.ok) out.innerHTML = `<p class="down">${esc(r.error)}</p>`;
+  else out.innerHTML = (degiroNew.length
+      ? `<p><b>${num(degiroNew.length, 0)} new trade${degiroNew.length === 1 ? "" : "s"}</b> to add:</p>
+         <div class="table-scroll"><table class="subtable"><thead><tr><th>Date</th><th>Fund</th><th>Type</th><th class="num">Shares</th><th class="num">Price</th><th class="num">Fees</th></tr></thead><tbody>${
+           degiroNew.map(t => `<tr><td>${fmtDate(t.date)}</td><td>${esc(state.funds[t.sym].short)}</td><td>${t.qty >= 0 ? "Buy" : "Sell"}</td><td class="num">${num(Math.abs(t.qty), 0)}</td><td class="num">${eurPrice(t.price)}</td><td class="num">${t.fee ? eur.format(t.fee) : "—"}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p>Nothing new: every trade in this file is already in the app.</p>`) +
+    (r.known.length ? `<p class="hint">${num(r.known.length, 0)} trade${r.known.length === 1 ? " is" : "s are"} already in the app and will be skipped.</p>` : "") +
+    (r.unknownIsins.length ? `<p class="hint down">Not added, because the fund isn't in the app yet: ${r.unknownIsins.map(u => `${esc(u.product || u.isin)} (${esc(u.isin)}, ${u.count} trade${u.count === 1 ? "" : "s"})`).join(", ")}. Add it in ••• › Funds…, then import again.</p>` : "") +
+    (r.skipped ? `<p class="hint">${num(r.skipped, 0)} line${r.skipped === 1 ? "" : "s"} skipped (not a trade, or not in euros).</p>` : "");
+  add.hidden = !degiroNew.length;
+  add.textContent = `Add ${num(degiroNew.length, 0)} Trade${degiroNew.length === 1 ? "" : "s"}`;
+  openSheet("dlg-degiro");
+});
+document.getElementById("degiro-add").addEventListener("click", () => {
+  if (!degiroNew.length) return;
+  state.transactions = state.transactions.concat(degiroNew.map(t => ({ ...t, id: newId() })));
+  const n = degiroNew.length; degiroNew = [];
+  save(); render(); closeSheet(document.getElementById("degiro-add"));
+  toast(`Added ${num(n, 0)} trade${n === 1 ? "" : "s"} from DEGIRO. If your cash changed, update it from the ••• menu.`);
+});
+
+// ---- Funds ----
+function renderFundsList() {
+  const used = new Set(state.transactions.map(t => t.sym));
+  document.getElementById("funds-list").innerHTML = Object.entries(state.funds).map(([sym, f]) => `<div class="acct-row">
+      <i class="sw" style="background:var(${f.color})"></i>
+      <div class="name">${esc(f.short)}<small>${esc(f.name)} · ${esc(f.isin || "no ISIN")} · Yahoo: ${esc(f.yahoo || "none")}${LIVE && LIVE.funds[sym] ? "" : ` · <span class="down">no price yet</span>`}</small></div>
+      ${used.has(sym) ? `<span class="st">has trades</span>` : `<button type="button" class="link-btn" data-fund-del="${esc(sym)}" style="color:var(--down)">Remove</button>`}</div>`).join("");
+}
+document.getElementById("funds-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-fund-del]"); if (!b) return;
+  const f = state.funds[b.dataset.fundDel]; if (!f || !confirm(`Remove ${f.short}?`)) return;
+  delete state.funds[b.dataset.fundDel]; save(); renderForms(); render(); renderFundsList();
+});
+document.getElementById("fund-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, yahoo = f.yahoo.value.trim().toUpperCase(), isin = f.isin.value.trim().toUpperCase();
+  if (!/^[A-Z]{2}[A-Z0-9]{9}\d$/.test(isin)) return say("fund-msg", "That ISIN doesn't look right: 2 letters, then 10 letters or digits.", false);
+  if (!/^[A-Z0-9.\-^=]{1,20}$/.test(yahoo)) return say("fund-msg", "Please check the Yahoo symbol (for example IWDA.AS).", false);
+  if (Object.values(state.funds).some(x => (x.isin || "").toUpperCase() === isin)) return say("fund-msg", "That fund is already in the app.", false);
+  let sym = yahoo.split(".")[0].replace(/[^A-Z0-9]/g, "") || "FUND", n = 2;
+  while (state.funds[sym]) sym = yahoo.split(".")[0] + n++;
+  const price = f.price.value.trim() ? parseNum(f.price.value) : 0;
+  state.funds[sym] = { name: f.name.value.trim(), short: f.short.value.trim(), isin, exchange: yahoo.split(".")[1] || "", yahoo, price: price > 0 ? price : 0,
+    color: FUND_COLORS[Object.keys(state.funds).length % FUND_COLORS.length] };
+  save(); renderForms(); render(); renderFundsList(); f.reset();
+  say("fund-msg", `Added ${state.funds[sym].short}. Its prices appear the next time you open the app.`, true);
+});
+
+// ---- Settings (and the app's version history) ----
+function fillSettings() {
+  const f = document.getElementById("settings-form"), s = state.settings;
+  f.firstName.value = s.firstName || ""; f.sellFee.value = num(+s.sellFee || 0); f.otherMoneyMin.value = num(+s.otherMoneyMin || 0, 0); f.taxYear.value = s.taxYear;
+  document.getElementById("tax-rows").innerHTML = s.taxBrackets.map(([top, rate], i) => `<tr>
+      <td>${top == null ? `<span style="color:var(--muted)">and above</span>` : `<input name="top${i}" inputmode="decimal" value="${num(top, 0)}" style="margin:0">`}</td>
+      <td><input name="rate${i}" inputmode="decimal" value="${num(rate * 100, rate * 100 % 1 ? 1 : 0)}" style="margin:0"></td></tr>`).join("");
+  loadVersions();
+}
+document.getElementById("settings-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, s = state.settings;
+  const fee = parseAmount(f.sellFee.value), min = parseAmount(f.otherMoneyMin.value), year = parseInt(f.taxYear.value, 10);
+  if (isNaN(fee) || fee < 0 || isNaN(min) || min < 0 || !(year > 2000)) return say("settings-msg", "Please check the fee, the amount and the year.", false);
+  const brackets = s.taxBrackets.map(([top], i) => [top == null ? null : parseAmount(f["top" + i].value), parseNum(f["rate" + i].value) / 100]);
+  const bad = brackets.some(([top, rate], i) => isNaN(rate) || rate < 0 || rate > 1 || (top != null && (isNaN(top) || (i && top <= brackets[i - 1][0]))));
+  if (bad) return say("settings-msg", "Please check the tax brackets: each limit must be higher than the one before, and rates between 0 and 100.", false);
+  state.settings = { ...s, firstName: f.firstName.value.trim(), sellFee: fee, otherMoneyMin: min, taxYear: year, taxBrackets: brackets };
+  otherCache = null; save(); render(); greet(); closeSheet(f); toast("Settings saved.");
+});
+async function loadVersions() {
+  const el = document.getElementById("versions-list");
+  if (DEMO) { el.innerHTML = `<p class="hint">In the app, earlier versions are listed here, so an update can be undone.</p>`; return; }
+  el.innerHTML = `<p class="hint">Loading…</p>`;
+  try {
+    const list = [].concat(await (await fetch(HELPER + "/versions")).json());
+    el.innerHTML = list.length ? list.slice(0, 10).map((v, i) => `<div class="acct-row"><div class="name">${fmtDate(v.date)} ${esc(v.time.slice(0, 5))}${i === 0 ? "<small>the current version</small>" : ""}</div>
+        ${i === 0 ? "" : `<button type="button" class="link-btn" data-restore="${esc(v.name)}">Restore</button>`}</div>`).join("")
+      : `<p class="hint">No earlier versions yet.</p>`;
+  } catch (err) { el.innerHTML = `<p class="hint">Available when the app is opened from its icon.</p>`; }
+}
+document.getElementById("versions-list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-restore]"); if (!b) return;
+  if (!confirm("Put this earlier version of the app back? Your data stays as it is, and the current version is kept, so you can switch back.")) return;
+  try {
+    const r = await fetch(HELPER + "/restore?name=" + encodeURIComponent(b.dataset.restore));
+    if (!r.ok) throw new Error((await r.json()).error);
+    location.reload();
+  } catch (err) { toast("Couldn't restore that version: " + err.message); }
+});
+
+// ---- Balances you give for accounts the app can't read (e.g. an old account) ----
+const fixedKey = bank => String(bank).toLowerCase().replace(/[^a-z]/g, "");
+document.getElementById("accounts").addEventListener("click", e => {
+  const b = e.target.closest("[data-fixed]"); if (!b) return;
+  const f = document.getElementById("fixed-form"), a = bankAccounts().find(x => fixedKey(x.bank) === b.dataset.fixed);
+  f.key.value = b.dataset.fixed; f.amount.value = a && a.balance != null ? num(a.balance) : "";
+  document.getElementById("dlg-fixed-title").textContent = `Update ${a ? a.bank : "balance"}`;
+  openSheet("dlg-fixed"); f.amount.focus(); f.amount.select();
+});
+document.getElementById("fixed-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, amount = parseAmount(f.amount.value);
+  if (isNaN(amount)) return say("fixed-msg", "Please enter an amount.", false);
+  state.fixedBalances = { ...state.fixedBalances, [f.key.value]: { balance: amount, date: new Date().toLocaleDateString("sv-SE") } };
+  save(); savingsCache = null; render(); closeSheet(f); toast("Balance saved.");
+});
+document.getElementById("cash-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const cash = parseAmount(new FormData(e.target).get("cash"));
+  if (isNaN(cash)) return say("cash-msg", "Please enter an amount.", false);
+  state.cash = cash; save(); render(); closeSheet(e.target); toast(`DEGIRO cash updated to ${eur.format(cash)}.`);
+});
+document.getElementById("btn-export").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+  a.download = `portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-import").click());
+document.getElementById("file-import").addEventListener("change", async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data.funds || !Array.isArray(data.transactions)) throw new Error();
+    const when = data.savedAt ? ` from ${fmtDate(data.savedAt)} ${data.savedAt.slice(11, 16)}` : "";
+    if (!confirm(`Replace your current data with this backup${when} (${data.transactions.length} trades)?\n\nYour current data is kept in data › history, so this can be undone.`)) { e.target.value = ""; return; }
+    state = normalize(data); otherCache = null; savingsCache = null; save(); renderForms(); render(); greet();
+    say("backup-msg", "Backup restored.", true);
+  } catch (err) { say("backup-msg", "That file isn't a valid backup.", false); }
+  e.target.value = "";
+});
+
+// New transactions that couldn't go into Transactions.xlsx because it was open: the helper adds them when you close it
+const excelWaiting = () => !!(BANKDATA && /not in Excel yet/.test(BANKDATA.excelNote || ""));
+
+// "Open in Excel": the helper opens Transactions.xlsx and brings Excel to the front
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-open-excel]"); if (!b || b.disabled) return;
+  const label = b.textContent; b.disabled = true; b.textContent = "Opening…";
+  try {
+    const r = await fetch(HELPER + "/open-excel"); if (!r.ok) throw new Error();
+    const j = await r.json();
+    if (!j.front) toast("Excel is opening: if you don't see it, look for it in the taskbar.");
+  } catch (err) { toast("Couldn't open Excel from here. Close Keel and open it again from its icon, or use the My transactions shortcut."); }
+  b.disabled = false; b.textContent = label;
+});
+
+// The public demo: a note at the top, and the buttons that need this computer explain what they do instead
+if (DEMO) {
+  const db = document.getElementById("demo-banner");
+  db.style.display = "block";
+  db.innerHTML = `<b>Demo</b> with made-up data for a fictional person. Try anything: your changes stay in this browser. <button type="button" class="link-btn" id="demo-reset">Start over</button>`;
+  document.getElementById("demo-reset").addEventListener("click", () => {
+    try { Object.keys(localStorage).filter(k => k.startsWith(STORE_KEY)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    location.reload();
+  });
+  const PC_ONLY = { "[data-import]": "In the app, this opens a file picker to import a bank statement, like the Revolut credit card CSV.",
+    "[data-open-excel]": "In the app, this opens Transactions.xlsx in Excel, where you change categories." };
+  document.addEventListener("click", e => {
+    for (const sel in PC_ONLY) if (e.target.closest(sel)) { e.preventDefault(); e.stopImmediatePropagation(); toast(PC_ONLY[sel] + " It's switched off in the demo."); return; }
+  }, true);
+}
+
+document.getElementById("flow-table-btn").addEventListener("click", e => {
+  const t = document.getElementById("flow-table"), open = t.hidden;
+  t.hidden = !open; e.target.setAttribute("aria-expanded", open); e.target.textContent = open ? "Hide table" : "Show as table";
+});
+
+// ---- Data health: things that can make the numbers wrong, worth a look (Accounts page) ----
+function dataHealth() {
+  const items = [], daysAgo = d => (Date.now() - Date.parse(d)) / DAY_MS, yearAgo = new Date(Date.now() - 365 * DAY_MS).toLocaleDateString("sv-SE");
+  const warn = (title, text) => items.push({ level: "warn", title, text }), info = (title, text) => items.push({ level: "info", title, text });
+  const accs = bankAccounts();
+  if (window.PRICES_ERROR) warn("Fund prices didn't update", String(window.PRICES_ERROR));
+  for (const a of accs.filter(a => a.source !== "statement")) {
+    if (a.error) warn(`${a.bank} couldn't refresh`, "The last update from the bank failed. If it keeps failing, renew the connection (Help › Bank connections).");
+    const left = a.validUntil ? (Date.parse(a.validUntil) - Date.now()) / DAY_MS : Infinity;
+    if (left < 30) warn(`${a.bank} connection ${left < 0 ? "has ended" : "ends on " + fmtDate(a.validUntil)}`, `Renew it: Start menu › Reconnect ${a.bank === "Banco Santander" ? "Santander" : a.bank}.`);
+  }
+  const card = accs.find(a => a.type === "CARD" && a.source === "statement");
+  if (card && card.balanceDate && daysAgo(card.balanceDate) > 35)
+    warn("The credit card statement is old", `Purchases are imported up to ${fmtDate(card.balanceDate)}. Import a newer statement with Import Statement… above.`);
+  const checked = extraBalances().map(m => m.checkedAt).filter(Boolean).sort()[0];
+  if (checked && daysAgo(checked) > 35) warn("Savings not checked for a while", `Last checked on ${fmtDate(checked)}. Copy the balances from the Revolut app with Update below.`);
+  // an account rebuilt backwards from today's balance shouldn't go below zero
+  accs.forEach((a, i) => {
+    if (a.type !== "CACC" || a.balance == null) return;
+    const low = Money.lowestBalance(toEur(a.balance, a.currency) ?? a.balance, TX.filter(t => t.acc === i));
+    if (low.balance < -50) warn(`${a.bank}: history dips to ${eur0.format(low.balance)}`,
+      `Worked out backwards from today's balance, the account would be at ${eur0.format(low.balance)} on ${fmtDate(low.date)}. A transaction before then is probably missing, so the net worth line is off around that time.`);
+  });
+  // money sent to DEGIRO vs money spent on trades, past 12 months
+  const sent = -TX.filter(t => t.booked > yearAgo && t.cat === "Investments").reduce((s, t) => s + t.a, 0);
+  const bought = state.transactions.filter(t => t.date > yearAgo).reduce((s, t) => s + t.qty * t.price + (t.fee || 0), 0);
+  if (Math.abs(sent - bought) > 150)
+    warn("DEGIRO money and trades don't match", `In the past 12 months you sent ${eur0.format(sent)} to DEGIRO and your trades add up to ${eur0.format(bought)}. A trade may be missing (import them from DEGIRO), or update your DEGIRO cash.`);
+  // transfers with no matching side in another of your accounts
+  const cands = TX.filter(t => t.booked > yearAgo && t.cat === "Transfers" && Math.abs(t.a) >= 100 && !SAVINGS_RX.test(`${t.n} ${t.r}`));
+  const lonely = Money.unmatchedTransfers(cands, TX, 4);
+  if (lonely.length) info(`${lonely.length} transfer${lonely.length === 1 ? "" : "s"} with no matching side`,
+    `Money moved to or from an account the app doesn't see, in the past 12 months. Fine if it's your own account elsewhere or a card top-up; if it was really income or spending, change its category in Excel. Largest: ${
+      lonely.slice().sort((p, q) => Math.abs(q.a) - Math.abs(p.a)).slice(0, 3).map(t => `${fmtDate(t.d)} ${t.m} ${signed0(t.a)}`).map(esc).join("; ")}.`);
+  if (excelWaiting()) info("New transactions will go into Excel when you close it", BANKDATA.excelNote);
+  else if (BANKDATA && BANKDATA.excelNote) warn("Categories need a look", BANKDATA.excelNote);
+  const guesses = TX.filter(t => !t.mine && t.d > new Date(Date.now() - 90 * DAY_MS).toLocaleDateString("sv-SE")).length;
+  if (guesses) info(`${guesses} recent transaction${guesses === 1 ? " is" : "s are"} still a guess`, "From the past 3 months. Check them in Excel when you have a moment (Transactions › filter Still a Guess).");
+  return items;
+}
+function renderHealth() {
+  const items = dataHealth(), warns = items.filter(i => i.level === "warn").length;
+  const row = i => `<div class="health-row"><span class="health-ic ${i.level}" aria-hidden="true">${i.level === "warn" ? "!" : i.level === "ok" ? "✓" : "i"}</span>
+    <div><b>${esc(i.title)}</b><span class="sr-only">${i.level === "warn" ? " (needs a look)" : ""}</span><small>${esc(i.text)}</small>${i.action || ""}</div></div>`;
+  const notes = items.filter(i => i.level !== "warn");
+  document.getElementById("health").innerHTML = (warns ? "" : row({ level: "ok", title: "No problems found", text: "Balances, statements and trades all line up." })) +
+    items.filter(i => i.level === "warn").map(row).join("") +
+    (notes.length ? `<details class="health-notes"><summary>Show ${notes.length} note${notes.length === 1 ? "" : "s"} for your information</summary>${notes.map(row).join("")}</details>` : "");
+  const chip = document.getElementById("health-chip");
+  chip.hidden = !warns;
+  chip.innerHTML = `<span class="dot" style="background:var(--down)"></span>${warns} thing${warns === 1 ? "" : "s"} to check`;
+}
+
+// ---- Opening: the app shows the last data at once; prices and banks refresh in the background
+// (update-prices.ps1). The chip shows "Updating…" meanwhile, and the page reloads once new data is in. ----
+const PAGE_START = Date.now();
+let statusTries = 0;
+async function pollStatus() {
+  statusTries++;
+  try {
+    const s = await (await fetch(HELPER + "/status")).json();
+    if (s.prices > PAGE_START || s.bank > PAGE_START) {
+      if (document.querySelector("dialog[open]")) { setTimeout(pollStatus, 3000); return; }   // don't lose what you're typing
+      location.reload(); return;
+    }
+    const chip = document.getElementById("asof");
+    if (s.updating) { chip.classList.add("busy"); chip.innerHTML = `<span class="dot"></span>Updating…`; setTimeout(pollStatus, 2500); }
+    else if (chip.classList.contains("busy")) { chip.classList.remove("busy"); render(); }
+    if (!s.updating && excelWaiting()) setTimeout(pollStatus, 5000);   // reload once they're in Excel
+  } catch (e) { if (statusTries < 6) setTimeout(pollStatus, 1500); }   // the helper may still be starting
+}
+
+showInvTab(invTab);
+showPage(page, false);
+initTxFilters();
+renderForms();
+render();
+if (!DEMO) pollStatus();
+// first time with this version: move your data from this window into data\portfolio.json (retries while the helper starts)
+if (dataSource !== "file" && !DEMO) {
+  let tries = 0;
+  const firstSave = () => save().then(() => { if (saveFailed && ++tries < 6) { saveFailed = false; showSaveBanner(); setTimeout(firstSave, 1500); } });
+  firstSave();
+}
+</script>
+</body>
+</html>
