@@ -151,7 +151,7 @@
     if (t === lastWeekdayOfMonth(p.y, p.m)) rec(SAN, t, pay, "NORTHWIND IBERIA SL", "Nomina", "Income", "Salary");
     if ((p.m === 5 || p.m === 11) && t === nextWeekday(ymd(p.y, p.m, 20))) rec(SAN, t, pay, "NORTHWIND IBERIA SL", "Paga extra", "Income", "Salary");
     if (p.m === 6 && p.d === 9 && yr > 0) rec(SAN, t, r2(rand(150, 600)), "AEAT DEVOLUCION RENTA", "Devolucion IRPF", "Income", "Tax refund");
-    if (t === GIFT_DAY) rec(SAN, t, 3000, "CARMEN DIAZ LOPEZ", "Regalo", "From people", "Family");
+    if (t === GIFT_DAY) rec(SAN, t, 3000, "CARMEN DIAZ LOPEZ", "Regalo", "Gifts received", "Family");
 
     // ---- investing ----
     if (t >= nextBuy && wk) {
@@ -190,7 +190,7 @@
       if (chance(0.38)) {
         const amt = rand(14, 52), shared = amt > 30 && chance(0.35);
         spend(payWith(), t, amt, pick(["Casa Lola", "La Tasquita", "Sushi Kan", "Bar El Rincón", "Trattoria Nonna"]), "Food & Drinks", "Restaurants", { time: rand(20.5, 23) });
-        if (shared) rec(SAN, t + DAY, r2(amt / 2), pick(FRIENDS), "Bizum: cena", "Food & Drinks", "Restaurants", { note: "Paid me back half" });
+        if (shared) rec(SAN, t + DAY, r2(amt / 2), pick(FRIENDS), "Bizum: cena", "People", "Dinner split", { note: "Paid me back half" });
       }
     }
     if (chance(0.06)) spend(REV, t, rand(14, 32), pick(["Glovo", "Just Eat"]), "Food & Drinks", "Delivery", { time: rand(20.5, 22.5) });
@@ -204,7 +204,7 @@
       const [what, sub, a, b] = pick([["Cines Yelmo", "Cinema", 9.9, 9.9], ["Ticketmaster", "Concerts", 35, 75], ["Museo del Prado", "Museums", 15, 15], ["Playtomic", "Padel", 6, 12]]);
       spend(payWith(), t, rand(a, b), what, "Leisure", sub, { time: rand(17, 21) });
     }
-    if (chance(0.02)) { const f = pick(FRIENDS); rec(SAN, t, -r2(rand(10, 40)), f, "Bizum: entradas", "Leisure", "Shared tickets", { time: rand(12, 22) }); }
+    if (chance(0.02)) { const f = pick(FRIENDS); rec(SAN, t, -r2(rand(10, 40)), f, "Bizum: entradas", "People", "Shared tickets", { time: rand(12, 22) }); }
     if (chance(0.012)) spend(SAN, t, 50, "CAJERO SANTANDER", "Cash", "", { time: rand(10, 20) });
     if ((p.m === 2 && p.d === 14) || (p.m === 8 && p.d === 2) || (p.m === 10 && p.d === 27)) spend(CARD, t, rand(25, 60), "Amazon", "Gifts & Charity", "Birthdays");
   }
@@ -217,12 +217,12 @@
     banks: [
       { bank: "Revolut", country: "ES", validUntil: validUntil(141), accounts: [{ name: "Alex Romero Díaz", currency: "EUR", type: "CACC", ibanLast4: "4821", label: "Revolut EUR ··4821", balance: bal[REV], balanceDate: iso(today), lastFetch, error: null }] },
       { bank: "Banco Santander", country: "ES", validUntil: validUntil(142), accounts: [{ name: "ALEX ROMERO DIAZ", currency: "EUR", type: "CACC", ibanLast4: "3307", label: "Banco Santander EUR ··3307", balance: bal[SAN], balanceDate: iso(today), lastFetch, error: null }] },
-      { bank: "Revolut", country: "ES", validUntil: null, source: "statement", accounts: [{ name: "Credit card", currency: "EUR", type: "CARD", ibanLast4: "", label: "Revolut Credit card", balance: bal[CARD], balanceDate: iso(lastMonthEnd), lastFetch: new Date(lastMonthEnd + 2 * DAY).toISOString(), error: null, status: null }] }
+      { bank: "Revolut", country: "ES", validUntil: null, source: "statement", accounts: [{ id: "revolut-credit", custom: false, name: "Credit card", currency: "EUR", type: "CARD", ibanLast4: "", label: "Revolut Credit card", balance: bal[CARD], balanceDate: iso(lastMonthEnd), lastFetch: new Date(lastMonthEnd + 2 * DAY).toISOString(), error: null, status: null }] }
     ],
     categories: [
       ...["House Rent", "Bills & Utilities", "Groceries", "Food & Drinks", "Transportation", "Travel", "Health", "Shopping", "Leisure", "Subscriptions",
-        "Gifts & Charity", "Cash", "Sent to people", "Other", "Shared costs paid back"].map(name => ({ name, kind: "Spending" })),
-      { name: "Income", kind: "Money in" }, { name: "From people", kind: "Money in" },
+        "Gifts & Charity", "Cash", "People", "Other"].map(name => ({ name, kind: "Spending" })),
+      { name: "Income", kind: "Money in" }, { name: "Gifts received", kind: "Money in" },
       { name: "Transfers", kind: "Not counted" }, { name: "Investments", kind: "Not counted" }
     ],
     tx

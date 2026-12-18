@@ -234,6 +234,36 @@ dialog::backdrop { background: rgba(30,20,10,0.32); }
 .sheet h2 { font-size: 20px; margin: 0 0 4px; }
 .sheet .lede { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
 .sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+#dlg-map { width: min(720px, calc(100vw - 32px)); }
+#dlg-review { width: min(880px, calc(100vw - 32px)); }
+.review-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.review-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.rv-stat { background: var(--sunk); border-radius: 14px; padding: 10px 14px; }
+.rv-stat .k { font-size: 12.5px; color: var(--muted); }
+.rv-stat .v { font-weight: 650; font-size: 18px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.rv-stat small { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+.rv-month-head { font-size: 16px; font-weight: 600; margin: 18px 0 6px; }
+.rv-why { margin: 0 0 6px; padding: 0; list-style: none; font-size: 14px; color: var(--text-2); }
+.rv-why li { padding: 2px 0; }
+.rv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px 22px; margin-top: 8px; }
+.rv-cols h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+.rv-line { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 14px; }
+.rv-line .bar { height: 8px; border-radius: 0 4px 4px 0; background: var(--s2); min-width: 2px; }
+.rv-line .amt { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rv-line .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-line small { color: var(--muted); }
+.cat-btn { background: none; padding: 2px 0; min-height: 24px; border-radius: 4px; font-size: inherit; color: inherit; text-align: left; text-decoration: underline dotted var(--axis); text-underline-offset: 3px; }
+.cat-btn:hover { color: var(--accent); text-decoration-color: currentColor; filter: none; }
+.cat-btn.empty { color: var(--muted); }
+.map-new { gap: 14px 16px; }
+.map-cols > summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 500; padding: 4px 0; }
+.map-raw { margin-top: 10px; border: 1px solid var(--grid); border-radius: 12px; max-height: 180px; overflow: auto; }
+.map-raw th, .map-raw td { padding: 5px 8px; font-size: 12.5px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.map-raw th { position: sticky; top: 0; background: var(--surface); color: var(--text-2); }
+label.check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+label.check input { width: auto; min-height: 0; margin: 0; }
+.map-preview .subtable td { white-space: normal; }
+.map-preview .ok { color: var(--up); }
 .menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 240px; background: var(--elevated); border-radius: 16px; box-shadow: 0 12px 32px rgba(40,25,10,0.2); padding: 6px; z-index: 20; }
 .menu button { display: block; width: 100%; text-align: left; background: transparent; padding: 7px 12px; border-radius: 10px; min-height: 32px; font-size: 14px; }
 .menu button:hover, .menu button:focus-visible { background: var(--btn); color: #fff; outline: none; filter: none; }
@@ -387,6 +417,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
 <!-- The money maths and the DEGIRO import, kept separate so they can be tested (tests\money.test.js) -->
 <script src="js/money.js"></script>
 <script src="js/degiro-import.js"></script>
+<script src="js/statement-import.js"></script>
 </head>
 <body>
 <div class="app">
@@ -454,6 +485,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
           </div>
           <input type="file" id="file-import" accept="application/json" hidden>
           <input type="file" id="degiro-file" accept=".csv,text/csv" hidden>
+          <input type="file" id="statement-file" accept=".csv,.txt,.tsv,.xlsx,.xls,.xml,.htm,.html,.ofx,.qfx,.qif,.camt" multiple hidden>
         </div>
       </header>
       <div class="ranges inv-tabs" id="inv-tabs" role="tablist" aria-label="Investments view"><button type="button" role="tab" data-inv="portfolio" aria-selected="true" aria-pressed="true">Portfolio</button><button type="button" role="tab" data-inv="sell" aria-selected="false" aria-pressed="false">What if I sell?</button></div>
@@ -525,13 +557,18 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
           <div class="ranges" id="cat-ranges" role="group" aria-label="Period"></div>
         </div>
         <div id="cats"></div>
-        <p class="hint">Click a category to see what's inside it.</p>
+        <p class="hint">Click a category to see it month by month.</p>
+      </section>
+      <section class="card" id="recurring-card">
+        <div class="card-title"><h2>Regular payments</h2><button type="button" class="info" data-help="regular" aria-label="How regular payments are found">i</button></div>
+        <div class="period-note" id="rec-note"></div>
+        <div id="recurring"></div>
       </section>
     </section>
 
     <!-- Transactions -->
     <section class="page" id="page-transactions" aria-labelledby="h-tx" hidden>
-      <header class="page-head"><div><h1 id="h-tx">Transactions</h1><div class="lede-line">Every payment across your accounts. Categories are edited in Excel. <a class="link-btn" href="#" data-help="categories">How</a></div></div>
+      <header class="page-head"><div><h1 id="h-tx">Transactions</h1><div class="lede-line">Every payment across your accounts. Click a category to change it. <a class="link-btn" href="#" data-help="categories">How</a></div></div>
         <div class="toolbar"><button type="button" data-import>Import Statement…</button><button type="button" class="primary" data-open-excel>Open in Excel</button></div></header>
       <section class="card" id="tx-card">
         <div class="period-note" id="txl-note" style="margin:0 0 12px"></div>
@@ -574,7 +611,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <button type="button" data-help="routine">What to do and when</button><button type="button" data-help="updates">How it updates</button>
         <button type="button" data-help="networth">Net worth</button><button type="button" data-help="growth">Growth breakdown</button>
         <button type="button" data-help="investments">Investments</button><button type="button" data-help="tax">Selling &amp; tax</button>
-        <button type="button" data-help="spending">Spending</button><button type="button" data-help="categories">Categories in Excel</button>
+        <button type="button" data-help="spending">Spending</button><button type="button" data-help="regular">Regular payments</button><button type="button" data-help="categories">Changing categories</button>
         <button type="button" data-help="accounts">Balances</button><button type="button" data-help="statements">Statements</button>
         <button type="button" data-help="banks">Enable Banking</button><button type="button" data-help="files">Files &amp; backups</button>
         <button type="button" data-help="health">Data health</button><button type="button" data-help="settings">Settings</button>
@@ -589,7 +626,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
           <li><b>When the Overview shows "things to check":</b> look at Data health on the Accounts page. <a class="link-btn" href="#" data-help="health">How</a></li>
           <li><b>Once a month:</b> update your Flexible Cash Funds balances on the Accounts page. <a class="link-btn" href="#" data-help="accounts">How</a></li>
           <li><b>Once a month:</b> import your Revolut credit card statement with <b>Import Statement…</b> on the Accounts page. <a class="link-btn" href="#" data-help="statements">How</a></li>
-          <li><b>Whenever you like:</b> fix categories in Excel. <a class="link-btn" href="#" data-help="categories">How</a></li>
+          <li><b>Whenever you like:</b> fix categories, by clicking them on the Transactions page or in Excel. <a class="link-btn" href="#" data-help="categories">How</a></li>
           <li><b>Every 6 months:</b> renew the bank connections when the app reminds you. <a class="link-btn" href="#" data-help="banks">How</a></li>
           <li><b>Every January:</b> check the Spanish savings tax rates in Settings. <a class="link-btn" href="#" data-help="settings">How</a></li>
           <li><b>Now and then:</b> copy the app folder somewhere safe. <a class="link-btn" href="#" data-help="files">How</a></li>
@@ -619,7 +656,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <p>This splits the change in your net worth into four parts that add up exactly. It follows the period you pick on the net worth chart.</p>
         <ul>
           <li><b>Saved from your pay:</b> what was left of your pay after spending, wherever it went: bank, savings or DEGIRO.</li>
-          <li><b>Other money in:</b> single transfers of 2.000 € or more from other people that aren't filed as Income. To count one as pay instead, set its category to <b>Income</b> in Excel.</li>
+          <li><b>Other money in:</b> everything filed as <b>Gifts received</b>, plus any other single transfer of 2.000 € or more from someone else that isn't filed as Income or as spending. To count one as pay instead, set its category to <b>Income</b> in Excel.</li>
           <li><b>ETF gains:</b> how much your funds' value changed, minus the money you put into them.</li>
           <li><b>Interest on savings:</b> how much your Flexible Cash Funds grew beyond the money you moved in and out, including currency moves on the USD and GBP funds. The total is exact; how it's spread over time is estimated at one steady rate<span id="growth-rate"></span>.</li>
         </ul>
@@ -662,25 +699,42 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <p>Each category on your Excel <b>Categories</b> sheet says how it counts:</p>
         <ul>
           <li><b>Spending:</b> counts as money out. Money coming back in such a category (a refund, a friend paying you back) lowers it.</li>
-          <li><b>Money in:</b> counts as money in, like Income or From people.</li>
+          <li><b>Money in:</b> counts as money in, like Income or Gifts received.</li>
           <li><b>Not counted:</b> moves between your own accounts, savings, cards and DEGIRO (Transfers, Investments).</li>
         </ul>
         <p><b>Click a month</b> on "Money in vs. out" to see that month's categories below. Click it again, or the month's ✕, to go back.</p>
+        <p><b>Click a category</b> to see it month by month: how the chosen month compares with a usual one (the average of the last 12 full months), which shops or people made the difference, its subcategories and its transactions. Click any month on its chart to look at that month instead.</p>
         <p>A category you type that isn't on the Categories sheet counts as spending, and the Transactions page shows a note until you add it there.</p>
       </section>
 
+      <section class="card help-sec" id="help-regular" data-tone="peach">
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><polyline points="20 4 20 9 15 9"/></svg></span>Regular payments</h2>
+        <p>At the bottom of the Spending page, the app lists what you pay at a steady rhythm (every week, month, 3 months or year) for a steady amount: subscriptions, rent, bills, the gym. It finds them by itself in your transactions; nothing needs setting up.</p>
+        <ul>
+          <li><b>A year</b> is what each one costs over twelve months at its latest price, and the total at the top is all of them together.</li>
+          <li><b>Up from…</b> in red means the price went up, and when.</li>
+          <li><b>That seem to have stopped</b>: ones not paid for a while (a cancelled subscription, a finished contract).</li>
+          <li>Click a name to see all its transactions.</li>
+          <li><b>Not regular</b> takes a wrong one off the list and out of the total. Its transactions and your spending don't change. It then sits under <b>…you marked as not regular</b> at the bottom, where <b>Undo</b> brings it back.</li>
+        </ul>
+        <p>Payments that vary a lot (groceries, restaurants) aren't listed, and Transfers and investments never are.</p>
+      </section>
+
       <section class="card help-sec" id="help-categories" data-tone="sun">
-        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="10" y1="10" x2="10" y2="19"/></svg></span>Changing categories (in Excel)</h2>
-        <p>Your categories live in <b>Transactions.xlsx</b>, so you can sort, filter and make pivots as you like.</p>
+        <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="10" y1="10" x2="10" y2="19"/></svg></span>Changing categories</h2>
+        <p><b>In the app:</b> on the <b>Transactions</b> page, click a transaction's category. Pick another one (or <b>A new category…</b>), add a subcategory, detail or note if you like, and click <b>Save</b>. Tick "Also for the other transactions from…" to sort every guess from the same shop or person at once. The change shows straight away and is saved in Transactions.xlsx too (if the file is open in Excel, as soon as you close it).</p>
+        <p><b>In Excel:</b> your categories live in <b>Transactions.xlsx</b>, so you can also sort, filter, make pivots and change many rows at once there.</p>
         <ol>
           <li>On the <b>Transactions</b> page, click <b>Open in Excel</b> (or use the <b>My transactions</b> shortcut on the desktop or Start menu).</li>
           <li>Change <b>Category</b> (pick from the list), <b>Subcategory</b>, <b>Detail</b> or <b>My note</b>.</li>
           <li>Save and close Excel, then open Keel from its icon.</li>
         </ol>
         <h3>Checked</h3>
-        <p>Set <b>Checked</b> to Yes on rows you've confirmed. The app learns from your choices: once you always put a shop or person in the same category, new transactions from them get it automatically.</p>
+        <p>Set <b>Checked</b> to Yes on rows you've confirmed. The app learns from your choices: once you always put a shop or person in the same category, new transactions from them get it automatically. A payment to or from the same person or shop for exactly the same amount as before (rent, a flatmate's share) gets the category you gave the last one.</p>
+        <p><b>Credit card bills:</b> when a credit card's own purchases are in the app (from its statements), its monthly bill counts as a move between your accounts, not as spending, so nothing counts twice. Sort the card's purchases instead.</p>
         <h3>Shared bills</h3>
-        <p>When a friend pays you back, give their transfer the bill's category (e.g. Food &amp; Drinks), so you see only your share. Do the same when you send your share of something they paid. For lump-sum settle-ups, use "Shared costs paid back".</p>
+        <p>Money between you and friends (bill splits, paybacks, settle-ups) goes in <b>People</b>, in both directions. It counts as spending: what you send adds to it, and what friends send you takes away from it, so your spending shows only your share. If you prefer, give a payback the bill's own category instead (e.g. Food &amp; Drinks).</p>
+        <p>Real gifts and bigger sums from family go in <b>Gifts received</b>: they count as money in and show as "Other money in" in the growth breakdown, not as less spending. The app guesses it for transfers from people of 500 € or more; change any of them in Excel.</p>
         <h3>New categories</h3>
         <p>Add a row on the <b>Categories</b> sheet: the name in the first column, and in "Counts as" choose Spending, Money in or Not counted. It appears in the Category list right away.</p>
         <h3>Things to avoid</h3>
@@ -691,7 +745,9 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><line x1="5.5" y1="10" x2="5.5" y2="17"/><line x1="12" y1="10" x2="12" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="17"/><line x1="3" y1="20" x2="21" y2="20"/></svg></span>Keeping balances right</h2>
         <ul>
           <li><b>Revolut and Santander current accounts</b> update by themselves through Enable Banking.</li>
-          <li><b>Anything else</b> (a new pocket, another account): use <b>Add Balance…</b> on the Accounts page, and <b>Update</b> it now and then.</li>
+          <li><b>Older accounts</b> you kept in your own sheet: see Statements › Your own sheet. Once a bank lets you download its movements, import its files instead; the balance then comes from the file.</li>
+          <li><b>Another bank, card or account:</b> import its file with <b>Import Statement…</b> (see Statements): it gets its transactions and balance, and counts in spending like the others.</li>
+          <li><b>Just a balance</b> (a pocket, something with no transactions worth following): use <b>Add Balance…</b> on the Accounts page, and <b>Update</b> it now and then.</li>
         </ul>
         <h3>Flexible Cash Funds (once a month)</h3>
         <p>Revolut doesn't share savings through Enable Banking, so the app estimates them: the last balance you checked, plus interest at the yearly rate, plus your transfers in and out (EUR fund). To correct them:</p>
@@ -709,24 +765,34 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <ol>
           <li>On app.revolut.com (or in the Revolut app), open your <b>credit card</b> account and choose <b>Statement</b>.</li>
           <li>Pick the <b>Excel/CSV</b> format (not PDF) and a period starting from the last month you imported. Overlapping is fine; nothing is added twice.</li>
-          <li>Close Excel. In Keel, go to <b>Accounts</b> (or Transactions) and click <b>Import Statement…</b></li>
+          <li>In Keel, go to <b>Accounts</b> (or Transactions) and click <b>Import Statement…</b></li>
           <li>Pick the file you downloaded. You can pick several at once.</li>
           <li>The app tells you how many new transactions were added. Click <b>Show Them</b> and it reloads with them.</li>
         </ol>
-        <p>The import is done by a small helper that starts with the app, works only on this computer, and closes by itself after you close the app. If the app says the helper isn't running, close Keel and open it again from its icon.</p>
+        <p>The app reads the file you pick in its own window; a small helper that starts with the app (on this computer only) then adds the new transactions to your data and to Excel. If the app says the helper isn't running, close Keel and open it again from its icon.</p>
         <p>You can delete the statement file afterwards: the transactions stay. Pay the card from your Revolut account as usual: those repayments are Transfers, so purchases aren't counted twice.</p>
-        <h3>Santander credit card</h3>
-        <p>Its purchases aren't imported yet; only the monthly bill shows up, filed as Transfers.</p>
-        <h3>Accounts with no export (your own sheet)</h3>
-        <p>For an account with no export, make a CSV file with the columns <b>Account</b>, <b>Date</b> (2025-12-31), <b>Description</b>, <b>Category</b>, <b>Subcategory</b>, <b>Detail</b>, <b>My note</b> and <b>Amount</b> (negative for money out), and add it with <b>Import Statement&hellip;</b>, like a statement.</p>
+        <h3>Any other bank, card or account</h3>
+        <p>Almost every bank lets you download your transactions as a file: look for <b>Export</b>, <b>Download</b> or <b>Descargar</b> next to the list of movements, and pick <b>Excel</b> or <b>CSV</b> (not PDF). Then click <b>Import Statement…</b> and pick the file.</p>
+        <p>The app reads CSV and text files (any separator, any language), Excel files old and new (.xlsx and .xls, no Excel needed), the web-page ".xls" files some banks send, and the standard formats <b>OFX/QFX</b>, <b>QIF</b> (Quicken, Money) and <b>CAMT.053</b> (European banks). Only PDFs can't be read.</p>
+        <ol>
+          <li><b>The first file from a bank</b> opens a sheet showing what the app found in each column: the date, the description and the amount (or money in and money out in two columns), and the balance if there is one. Check the first rows below it read correctly; change a column if not.</li>
+          <li>Choose the account it goes into, or <b>A new account…</b>: type the bank's name, what the account is (current account, credit card or savings) and its currency.</li>
+          <li>If the file has no balance column, type the balance after its last transaction, so the account shows the right amount. For a credit card, that's what you owe, as a negative number.</li>
+          <li>Click <b>Import</b>. The app remembers how this bank's files are read: next time, it only asks you to confirm.</li>
+        </ol>
+        <p>Import a newer file whenever you like (once a month is plenty). Overlapping dates are fine: transactions already in the app are skipped. If a bank's file is read wrongly, open <b>Settings › Bank files</b>, click <b>Forget</b> next to it, and import it again to set it up afresh. To correct a balance later, click <b>Update</b> next to the account on the Accounts page. If you set up an account by mistake, or a file went into the wrong one, click <b>Remove</b> next to it: its transactions go too, from Excel as well (a copy of the Excel file is kept in <b>backups</b> first).</p>
+        <p>Accounts that are already connected through Enable Banking don't need files (they would get every transaction twice).</p>
+        <h3>Your own sheet (accounts with no export)</h3>
+        <p>For accounts with no export (or ones you already tracked by hand), make a CSV file with these columns and add it with <b>Import Statement…</b>, like a statement:</p>
+        <p><b>Account</b> (the account's name in the app), <b>Date</b> (2025-12-31), <b>Description</b>, <b>Category</b>, <b>Subcategory</b>, <b>Detail</b>, <b>My note</b>, <b>Amount</b> (negative for money out). Put it in the app's <b>imports</b> folder. For any other account, import it as a bank's file instead (above), with a Category column if you like.</p>
       </section>
 
       <section class="card help-sec" id="help-banks" data-tone="teal">
         <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Bank connections (Enable Banking)</h2>
         <p>Your banks share their data with this app through <b>Enable Banking</b>, a licensed open-banking service used under the EU's PSD2 rules. You have your own free Enable Banking account in "restricted production" mode, which can only connect to your own accounts. The connection is <b>read-only</b>: it can see balances and transactions but can never move money.</p>
         <ul>
-          <li><b>Revolut:</b> shares only the main EUR current account (not savings, other currencies or the credit card). Connected until <span id="help-valid-rev">27/05/2027</span>.</li>
-          <li><b>Santander:</b> shares its current account. Connected until <span id="help-valid-san">28/05/2027</span>.</li>
+          <li><b>Revolut:</b> shares only the main EUR current account (not savings, other currencies or the credit card). Connected until <span id="help-valid-rev">the date shown on the Accounts page</span>.</li>
+          <li><b>Santander:</b> shares its current account. Connected until <span id="help-valid-san">the date shown on the Accounts page</span>.</li>
         </ul>
         <h3>Renewing a connection (every 180 days)</h3>
         <p>The app shows a yellow note 14 days before a connection ends. To renew, any time:</p>
@@ -788,7 +854,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <ul>
           <li><b>Your first name</b>, for the greeting.</li>
           <li><b>The DEGIRO fee per sale</b> used by "What if I sell?".</li>
-          <li><b>Where "Other money in" starts</b>: transfers from other people of at least this amount show separately in the growth breakdown.</li>
+          <li><b>Where "Other money in" starts</b>: transfers from other people of at least this amount show separately in the growth breakdown, even if they aren't filed as Gifts received.</li>
           <li><b>The Spanish savings tax rates.</b> Check them each January: search "tipos base del ahorro" plus the year, and update the year, limits and rates if they changed.</li>
         </ul>
         <p>Settings also lists <b>earlier versions of the app</b>, so an update can be undone (see Files &amp; backups).</p>
@@ -803,7 +869,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <h3>Why doesn't a balance match my bank app?</h3>
         <p>Same reason: the app updates every 6 hours at most. Savings are estimated between your updates.</p>
         <h3>A transaction is in the wrong category</h3>
-        <p>Change it in Excel. Rows that are still a guess show "· guess" on the Transactions page; filter by "Still a Guess" to see them all.</p>
+        <p>Click its category on the Transactions page and pick the right one (or change it in Excel). Rows that are still a guess show "· guess"; filter by "Still a Guess" to see them all.</p>
         <h3>Prices didn't update</h3>
         <p>A yellow note at the top tells you when the app is showing older prices. Check your internet connection and open the app again.</p>
         <h3>The bank connection stopped working</h3>
@@ -847,6 +913,77 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
   <div class="sheet-actions"><button class="primary" type="button" id="import-ok">OK</button></div>
 </div></dialog>
 
+<dialog id="dlg-map" aria-labelledby="dlg-map-title"><div class="sheet">
+  <h2 id="dlg-map-title">Import</h2>
+  <p class="lede" id="map-lede"></p>
+  <form class="form" id="map-form">
+    <label class="full">Into which account<select name="account"></select></label>
+    <div class="full map-new form" hidden>
+      <label>Bank<input name="bank" placeholder="Santander"></label>
+      <label>Account name<input name="accName" placeholder="Credit card"></label>
+      <label>Kind of account<select name="accType"><option value="CACC">Current account</option><option value="CARD">Credit card</option><option value="SVGS">Savings account</option></select></label>
+      <label>Currency<select name="accCur"></select></label>
+    </div>
+    <details class="full map-cols">
+      <summary>What's in each column</summary>
+      <div class="table-scroll map-raw"></div>
+      <div class="form" style="margin-top:12px">
+        <label>Date<select name="date"></select></label>
+        <label>Date style<select name="dateFormat"><option value="DMY">31/12/2026 (day first)</option><option value="MDY">12/31/2026 (month first)</option><option value="YMD">2026-12-31</option></select></label>
+        <label>Description<select name="desc"></select></label>
+        <label>Shop or person (optional)<select name="name"></select></label>
+        <label>Amounts are in<select name="mode"><option value="one">One column</option><option value="two">Two columns: money in and money out</option></select></label>
+        <label class="mode-one">Amount<select name="amount"></select></label>
+        <label class="mode-two">Money in<select name="in"></select></label>
+        <label class="mode-two">Money out<select name="out"></select></label>
+        <label>Decimals<select name="decimal"><option value="comma">1.234,56</option><option value="dot">1,234.56</option></select></label>
+        <label>Balance (optional)<select name="balance"></select></label>
+        <label class="full check"><input type="checkbox" name="flip"> Spending is shown as a positive number (common on credit card statements)</label>
+        <label>In or out column (optional)<select name="sign"></select></label>
+        <label>Fee (optional)<select name="fee"></select></label>
+        <label>Status (optional)<select name="status"></select></label>
+        <label>Category (optional)<select name="category"></select></label>
+        <label>Column names are on row<input name="headerRow" inputmode="numeric"></label>
+        <p class="hint full" style="margin-top:0">An in or out column says whether each amount went out or came in ("Af/Bij", "D/C", "Debit/Credit"). A fee is taken off the amount. Rows whose status says declined, reverted or pending are left out. Only pick a category column if its names match your categories in Excel.</p>
+      </div>
+    </details>
+    <label class="full map-anchor"><span id="map-anchor-label">Balance after the last transaction (optional)</span><input name="anchor" inputmode="decimal" placeholder="Leave empty to start from zero">
+      <span class="hint" style="display:block;margin-top:4px">So the account shows the right balance. For a credit card, type what you owe as a negative number.</span></label>
+    <div class="full map-preview"></div>
+    <div class="msg full" id="map-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Skip This File</button><button class="primary" type="submit" id="map-go">Import</button></div>
+  </form>
+</div></dialog>
+
+<dialog id="dlg-review" aria-labelledby="dlg-review-title"><div class="sheet">
+  <div class="review-head"><div><h2 id="dlg-review-title"></h2><div class="period-note" id="rv-kind"></div></div><div class="ranges" id="rv-ranges" role="group" aria-label="Months shown"></div></div>
+  <div class="review-stats" id="rv-stats"></div>
+  <div class="chart-wrap"><svg id="rv-chart" viewBox="0 0 1000 250" role="img"></svg><div class="tooltip" id="rv-tip"></div></div>
+  <div class="hint" style="margin:6px 0 0">Click a month to see what was in it.</div>
+  <div id="rv-month"></div>
+  <div class="sheet-actions" style="margin-top:16px"><button type="button" id="rv-tx">See These Transactions</button><button class="primary" type="button" data-close>Close</button></div>
+</div></dialog>
+
+<dialog id="dlg-cat" aria-labelledby="dlg-cat-title"><div class="sheet">
+  <h2 id="dlg-cat-title">Category</h2>
+  <p class="lede" id="cat-lede"></p>
+  <form class="form" id="cat-form">
+    <label class="full">Category<select name="cat"></select></label>
+    <div class="full form cat-new" hidden>
+      <label>New category<input name="newName" placeholder="Pets"></label>
+      <label>Counts as<select name="newKind"><option>Spending</option><option>Money in</option><option>Not counted</option></select></label>
+    </div>
+    <label>Subcategory<input name="sub" list="cat-subs" autocomplete="off"></label>
+    <label>Detail<input name="detail" autocomplete="off"></label>
+    <label class="full">My note<input name="note" autocomplete="off"></label>
+    <datalist id="cat-subs"></datalist>
+    <label class="full check" id="cat-all-row"><input type="checkbox" name="all" checked> <span id="cat-all-label"></span></label>
+    <p class="hint full" style="margin-top:0">Saved in Transactions.xlsx too. The app learns: new transactions from the same shop or person get the same category.</p>
+    <div class="msg full" id="cat-msg" role="alert"></div>
+    <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</div></dialog>
+
 <dialog id="dlg-degiro" aria-labelledby="dlg-degiro-title"><div class="sheet">
   <h2 id="dlg-degiro-title">Import DEGIRO Transactions</h2>
   <div id="degiro-out" style="margin:10px 0 16px"></div>
@@ -875,6 +1012,8 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
   <form class="form" id="settings-form">
     <label>Your first name<input name="firstName" placeholder="Alex"></label>
     <label>DEGIRO fee per sale (€)<input name="sellFee" inputmode="decimal"></label>
+    <label class="full">Your name, as banks write it<input name="ownNames" autocomplete="off" placeholder="Alex Romero, A Romero Diaz">
+      <span class="hint" style="display:block;margin-top:4px">Separate the ways with commas. Money to or from these names is a move between your own accounts (Transfers), not spending. Used for new transactions from the next refresh.</span></label>
     <label class="full">"Other money in" starts at (€)<input name="otherMoneyMin" inputmode="decimal"></label>
     <div class="full"><span class="lbl">Spanish savings tax: rates for the year</span>
       <input name="taxYear" inputmode="numeric" style="width:120px">
@@ -887,6 +1026,9 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
   <p class="hint" style="margin:0 0 8px">Your trades, cash, funds, typed balances and settings are saved in data › portfolio.json, with automatic earlier copies in data › history.</p>
   <div class="toolbar" style="flex-wrap:wrap"><button type="button" id="btn-export">Download a Backup</button><button type="button" id="btn-import">Restore from a Backup…</button></div>
   <div class="msg" id="backup-msg" role="status" style="margin-top:6px"></div>
+  <h3 style="font-size:15px;margin:22px 0 4px">Bank files</h3>
+  <p class="hint" style="margin:0 0 8px">How the app reads each bank's file when you import it. Forget one if it's read wrongly: the next file like it is set up again.</p>
+  <div id="profiles-list"></div>
   <h3 style="font-size:15px;margin:22px 0 4px">Earlier versions of the app</h3>
   <p class="hint" style="margin:0 0 8px">A copy of the app is kept each time it changes, so a change can be undone. Your data isn't affected.</p>
   <div id="versions-list"></div>
@@ -898,6 +1040,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
   <form class="form" id="fixed-form">
     <input type="hidden" name="key">
     <label class="full">Balance today (€)<input name="amount" inputmode="decimal" required></label>
+    <p class="hint full" id="fixed-card" style="margin-top:0" hidden>For a credit card, type what you owe as a negative number. New transactions you import later are added to it.</p>
     <div class="msg full" id="fixed-msg" role="alert"></div>
     <div class="sheet-actions full"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
   </form>
@@ -931,19 +1074,21 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
-// ---- Starting data: none in the demo (demo-data.js gives it) ----
+// ---- Starting data: none. Your trades, funds and settings live in data\portfolio.json (written by the app) ----
+// The first time, add your funds (••• › Funds…) and import your DEGIRO transactions (••• › Import DEGIRO).
 const ORIGINAL = { priceDate: "", cash: 0, funds: {}, splits: [], transactions: [] };
 
 // ---- Your data: trades, DEGIRO cash, funds, savings checks, fixed balances and settings ----
 // Saved in data\portfolio.json by the app's helper (earlier copies in data\history). A copy is also kept in
 // this window in case the helper isn't running; when the app opens, the newer of the two wins.
-const HELPER = "http://localhost:39217";   // app-helper.ps1, started with the app; only answers this page
+const HELPER = "http://localhost:" + (window.HELPER_PORT || 39217);   // app-helper.ps1, started with the app; only answers this page (the tests' copy uses another port)
+// every request carries the secret written for this opening (data\session.js), so other pages can't use the helper
+const hfetch = (url, opt) => fetch(url + (url.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(window.HELPER_TOKEN || ""), opt);
 const DEMO = !!window.DEMO;   // the public demo (demo\build-demo.ps1): made-up data, saved only in the visitor's browser
 const STORE_KEY = "degiro-dashboard-v1";
 const clone = o => JSON.parse(JSON.stringify(o));
 const DEFAULT_SETTINGS = { firstName: "", sellFee: 3, otherMoneyMin: 2000, taxYear: 2026,
   taxBrackets: [[6000, 0.19], [50000, 0.21], [200000, 0.23], [300000, 0.27], [null, 0.30]] };   // null = no upper limit
-const YAHOO = {};
 const FUND_COLORS = ["--f1", "--f2", "--g-int", "--g-other", "--s2"];
 let dataSource = "start";   // where the data came from when the app opened: "file", "window" or "start"
 function load() {
@@ -958,14 +1103,15 @@ function load() {
   else { s = clone(ORIGINAL); dataSource = "start"; }
   return normalize(s);
 }
-// fills in anything missing (older data, a restored backup): settings, ids, fund colours and Yahoo symbols
+// fills in anything missing (older data, a restored backup): settings, ids and fund colours
 function normalize(s) {
   s.settings = { ...DEFAULT_SETTINGS, ...(s.settings || {}) };
   const tb = s.settings.taxBrackets;
   if (!Array.isArray(tb) || !tb.length || tb.some(b => !Array.isArray(b) || typeof b[1] !== "number")) s.settings.taxBrackets = clone(DEFAULT_SETTINGS.taxBrackets);
+  if (!Array.isArray(s.settings.notRegular)) s.settings.notRegular = [];
   if (!s.funds || typeof s.funds !== "object") s.funds = clone(ORIGINAL.funds);
   if (typeof s.cash !== "number") s.cash = 0;
-  for (const k of ["splits", "manual", "transactions"]) if (!Array.isArray(s[k])) s[k] = [];
+  for (const k of ["splits", "manual", "transactions", "importProfiles"]) if (!Array.isArray(s[k])) s[k] = [];
   for (const k of ["savingsChecks", "fixedBalances"]) if (!s[k] || typeof s[k] !== "object") s[k] = {};
   // a trade for a fund that isn't in the list (e.g. from an old backup) gets a placeholder fund instead of breaking the page
   for (const t of s.transactions) if (t && t.sym && !s.funds[t.sym]) s.funds[t.sym] = { name: t.sym, short: t.sym, isin: "", exchange: "", price: t.price || 0 };
@@ -974,7 +1120,6 @@ function normalize(s) {
     const f = s.funds[sym];
     if (ORIGINAL.funds[sym]) f.color = ORIGINAL.funds[sym].color;   // colours follow the current design
     else if (!f.color) f.color = FUND_COLORS[i % FUND_COLORS.length];
-    if (!f.yahoo && YAHOO[sym]) f.yahoo = YAHOO[sym];
   });
   s.transactions.forEach(t => { if (!t.id) t.id = newId(); });
   return s;
@@ -986,7 +1131,7 @@ function save() {
   state.savedAt = new Date().toISOString();
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
   if (DEMO) return Promise.resolve();
-  return fetch(HELPER + "/save", { method: "POST", body: JSON.stringify(state, null, 1) })
+  return hfetch(HELPER + "/save", { method: "POST", body: JSON.stringify(state, null, 1) })
     .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || r.status); }))
     .then(() => { saveFailed = false; showSaveBanner(); })
     .catch(() => { saveFailed = true; showSaveBanner(); });
@@ -1468,8 +1613,12 @@ function bankAccounts() {
   if (!BANKDATA) return [];
   return BANKDATA.banks.flatMap(b => b.accounts.map(a => {
     const acc = { ...a, bank: b.bank, validUntil: b.validUntil, source: b.source || "connection" };
-    const given = a.status && state.fixedBalances[String(b.bank).toLowerCase().replace(/[^a-z]/g, "")];
-    if (given && given.date >= (a.balanceDate || "")) { acc.balance = given.balance; acc.balanceDate = given.date; acc.status = `not used any more, balance you checked on ${fmtDate(given.date)}`; }
+    // accounts set up from a bank's file are keyed by their id; the older fixed ones by their bank's name
+    const given = (a.status || a.fromFiles) && state.fixedBalances[a.fromFiles ? a.id : String(b.bank).toLowerCase().replace(/[^a-z]/g, "")];
+    if (given && given.date >= (a.balanceDate || "")) {
+      acc.balance = given.balance; acc.balanceDate = given.date;
+      if (a.fromFiles) acc.typed = true; else acc.status = `not used any more, balance you checked on ${fmtDate(given.date)}`;
+    }
     return acc;
   }));
 }
@@ -1569,9 +1718,10 @@ function otherMoneyIn() {
   const mine = names.length ? names.reduce((a, b) => a.filter(w => b.includes(w))) : [];
   const isMe = n => { const w = plain(n).split(/[^a-z]+/); return mine.filter(x => w.includes(x)).length >= Math.min(2, mine.length); };
   const between = t => TX.some(u => u.acc !== t.acc && Math.abs(u.a + t.a) < 0.01 && Math.abs(Date.parse(u.booked) - Date.parse(t.booked)) <= 4 * DAY_MS);
-  return (otherCache = TX.filter(t => t.a >= otherMin() && t.cat !== "Income" && t.cat !== "Investments" && !SPEND_CATS.includes(t.cat)
+  // anything you filed as Gifts received counts, whatever its size; other big transfers from people are found by these rules
+  return (otherCache = TX.filter(t => (t.cat === "Gifts received" && t.a > 0) || (t.a >= otherMin() && t.cat !== "Income" && t.cat !== "Investments" && !SPEND_CATS.includes(t.cat)
     && !SAVINGS_RX.test(`${t.n} ${t.r}`) && !/top-?up|exchang|repayment|refund|cashback/i.test(`${t.n} ${t.r}`) && !/^to [a-z]{3}$/i.test(t.n)
-    && !isMe(t.n) && !between(t)));
+    && !isMe(t.n) && !between(t))));
 }
 
 // Split the change in net worth between two points of netWorthSeries() into where it came from
@@ -1729,7 +1879,7 @@ function showInvTab(t) {
   document.querySelectorAll("#inv-tabs [data-inv]").forEach(b => { const on = b.dataset.inv === t; b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
 }
 document.getElementById("inv-tabs").addEventListener("click", e => { const b = e.target.closest("[data-inv]"); if (b) showInvTab(b.dataset.inv); });
-let page = "overview", flowRange = 12, catRange = "3M", openCat = null;
+let page = "overview", flowRange = 12, catRange = "3M";
 try { page = localStorage.getItem(STORE_KEY + "-page") || "overview"; flowRange = +localStorage.getItem(STORE_KEY + "-flow") || 12; catRange = localStorage.getItem(STORE_KEY + "-cat") || "3M"; } catch (e) {}
 if (page === "tax") { page = "investments"; invTab = "sell"; }
 if (!PAGES.includes(page)) page = "overview";
@@ -1758,41 +1908,250 @@ document.addEventListener("click", e => {
   sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   sec.classList.remove("flash"); void sec.offsetWidth; sec.classList.add("flash");
 });
-// "Import Statement…": asks the helper that runs while the app is open (app-helper.ps1, on this computer
-// only) to show a file picker and import the files you pick. The result shows in a sheet; the app then reloads.
+// ---- "Import Statement…": any bank's export (CSV or Excel) ----
+// You pick the files in this window and the app reads them here (js/statement-import.js); only the transactions in
+// them go to the helper (app-helper.ps1, on this computer only), which adds the new ones. The first file from a bank
+// is set up once (which column is what, and which account); later files with the same columns are read the same way.
 let importing = false, importAdded = 0;
-const ping = () => fetch(HELPER + "/ping").catch(() => {});
+const ping = () => hfetch(HELPER + "/ping").catch(() => {});
 if (!DEMO) { ping(); setInterval(ping, 5 * 60000); }   // keeps the helper running while the app is open
-document.addEventListener("click", async e => {
-  if (!e.target.closest("[data-import]") || importing) return;
+const ACCOUNT_TYPES = { CACC: "Current account", SVGS: "Savings account", CARD: "Credit card", LOAN: "Loan" };
+const accountName = a => `${a.bank} · ${a.custom ? a.name : ACCOUNT_TYPES[a.type] || a.name}`;
+// accounts a file can go into: the ones that come from files, not the connected ones (those would get everything twice)
+const fileAccounts = () => bankAccounts().filter(a => a.source === "statement" && a.id && a.status !== "closed");
+class HelperDown extends Error {}
+const toBase64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+const fromBase64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+async function postHelper(path, data) {
+  let r;
+  try { r = await hfetch(HELPER + path, { method: "POST", body: JSON.stringify(data) }); } catch (err) { throw new HelperDown(); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "the helper answered " + r.status);
+  return j;
+}
+
+document.addEventListener("click", e => { if (e.target.closest("[data-import]") && !importing) document.getElementById("statement-file").click(); });
+document.getElementById("statement-file").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  if (!files.length || importing) return;
   importing = true; document.querySelectorAll("[data-import]").forEach(b => b.disabled = true);
-  toast("Pick the statement in the window that just opened.");
-  let r = null;
-  try { r = await (await fetch(HELPER + "/import")).json(); } catch (err) { r = null; }
-  importing = false; document.querySelectorAll("[data-import]").forEach(b => b.disabled = false);
-  document.getElementById("toast").hidden = true;
-  if (r && r.cancelled) return;
-  const out = document.getElementById("import-out");
-  if (!r) {
-    importAdded = 0;
-    out.innerHTML = `<p>The import helper isn't running. Close Keel and open it again from its icon on the desktop or Start menu, then try again.</p>`;
-  } else if (r.error) {
-    importAdded = 0;
-    out.innerHTML = `<p class="down">Something went wrong: ${esc(r.error)}</p>`;
-  } else {
-    const files = [].concat(r.files || []);
-    importAdded = files.reduce((s, f) => s + (f.added || 0), 0);
-    out.innerHTML = files.map(f => `<p><b>${esc(f.name)}</b><br>${
-      f.kind === "unknown" ? "Not a file the app can read. It needs the Revolut credit card statement as CSV, or one of your own sheets (see Help › Statements)."
-      : f.kind === "missing" ? "Couldn't find this file."
-      : f.kind === "error" ? `Something went wrong: ${esc(f.message)}`
-      : f.added ? `${num(f.added, 0)} new transaction${f.added === 1 ? "" : "s"} added.` : "Nothing new: already imported."}</p>`).join("") +
-      (r.note ? `<p class="hint">${esc(r.note)}</p>` : "");
+  const results = []; let note = "";
+  for (const file of files) {
+    let r;
+    try { r = await importOneFile(file); }
+    catch (err) { r = err instanceof HelperDown ? { kind: "helper" } : { kind: "error", message: err.message }; }
+    results.push({ ...r, name: file.name });
+    if (r.note) note = r.note;
   }
+  importing = false; document.querySelectorAll("[data-import]").forEach(b => b.disabled = false);
+  showImportResults(results, note);
+});
+
+async function importOneFile(file) {
+  let t;
+  try { t = await StatementImport.readTable(await file.arrayBuffer()); }
+  catch (err) {
+    if (err.code !== "xls") return { kind: err.code || "unreadable", message: err.message };
+    // an old .xls: Excel turns it into .xlsx (through the helper), which the app can read
+    try { t = await StatementImport.readTable(fromBase64((await postHelper("/convert-xls", { data: toBase64(await file.arrayBuffer()) })).data)); }
+    catch (e2) { if (e2 instanceof HelperDown) throw e2; return { kind: "xls", message: e2.message }; }
+  }
+  if (!t.rows.length) return { kind: "empty" };
+  // the Revolut credit card statement and your own sheet have their own import (import-statements.ps1)
+  if (!DEMO && t.text != null && StatementImport.knownFormat(t.rows)) {
+    const r = await postHelper("/import-file", { name: file.name, text: t.text });
+    return { ...([].concat(r.files || [])[0] || { kind: "error", message: "No answer from the helper." }), note: r.note };
+  }
+  const m = StatementImport.matchProfile(t.rows, state.importProfiles, file.name);
+  const choice = await askMapping(file.name, t.rows, m && { ...m.profile, headerRow: m.headerRow }, m && !m.strong);
+  if (!choice) return { kind: "skipped" };
+  if (DEMO) return demoImport(choice);
+  const r = await postHelper("/import-rows", { account: choice.account, anchor: choice.anchor, file: file.name,
+    rows: choice.txs.map(x => ({ date: x.date, time: x.time, amount: x.amount, desc: x.desc, name: x.name, category: x.category })) });
+  const f = [].concat(r.files || [])[0] || { kind: "error", message: "No answer from the helper." };
+  if (f.kind === "error") return { ...f, note: r.note };
+  // remember how files like this one are read, and which account they go into
+  const { id, sig, headerRow, cols, dateFormat, decimal, flip } = choice.profile;
+  const saved = { id: id || newId(), sig, headerRow, cols, dateFormat, decimal, flip, accountId: f.account, label: choice.label,
+    titleSig: StatementImport.titleSignature(t.rows, headerRow), nameSig: StatementImport.fileSignature(file.name),
+    sample: file.name, updated: new Date().toLocaleDateString("sv-SE") };
+  // another bank can have files with the same columns: each account keeps its own way of reading them
+  state.importProfiles = [saved, ...state.importProfiles.filter(p => p.id !== saved.id && !(p.sig === saved.sig && p.accountId === saved.accountId))];
+  await save();
+  return { ...f, label: choice.label, note: r.note };
+}
+
+function showImportResults(results, note) {
+  importAdded = results.reduce((s, r) => s + (r.added || 0), 0);
+  const plural = n => `${num(n, 0)} transaction${n === 1 ? "" : "s"}`;
+  const text = r => ({
+    helper: "The app's helper isn't running. Close Keel and open it again from its icon, then try again.",
+    xls: "This is the old Excel format, which the app can't read. Open it in Excel, choose <b>File › Save As</b>, pick <b>Excel Workbook</b> or <b>CSV UTF-8</b>, and import that file.",
+    pdf: "This is a PDF, which only shows the statement. Download it as CSV or Excel instead: most banks offer that next to the PDF.",
+    protected: "This file is protected with a password. Open it in Excel, remove the password (File › Info › Protect Workbook), save it, and import it again.",
+    empty: "This file is empty.",
+    skipped: "Skipped.",
+    unknown: "Not a file the app can read.",
+    unreadable: `Couldn't read this file: ${esc(r.message || "")}`,
+    error: `Something went wrong: ${esc(r.message || "")}`
+  })[r.kind] || (r.added
+    ? `${plural(r.added)} added${r.label ? ` to ${esc(r.label)}` : ""}.${r.already ? ` ${plural(r.already)} were already in the app.` : ""}`
+    : `Nothing new${r.already ? `: all ${plural(r.already)} were already in the app` : ": already imported"}.`);
+  document.getElementById("import-out").innerHTML = results.map(r => `<p><b>${esc(r.name)}</b><br>${text(r)}</p>`).join("") + (note ? `<p class="hint">${esc(note)}</p>` : "");
   document.getElementById("import-ok").textContent = importAdded ? "Show Them" : "OK";
   openSheet("dlg-import");
+}
+document.getElementById("import-ok").addEventListener("click", () => {
+  if (importAdded && !DEMO) return location.reload();
+  closeSheet(document.getElementById("import-ok"));
+  if (importAdded) showPage("transactions");
 });
-document.getElementById("import-ok").addEventListener("click", () => { if (importAdded) location.reload(); else closeSheet(document.getElementById("import-ok")); });
+
+// The public demo has no helper: an imported file's transactions are added in this window only (gone when it reloads).
+// No categories are guessed here (that's done by categorize.ps1 in the app), unless the file has a category column.
+let demoImports = 0;
+function demoImport({ account, anchor, txs, label }) {
+  let i, acc;
+  if (account.new) {
+    const id = "demo-imp-" + (++demoImports);
+    acc = { id, custom: true, name: account.new.name, currency: account.new.currency, type: account.new.type, ibanLast4: "", label, balance: 0, balanceDate: null, lastFetch: new Date().toISOString(), error: null, status: null };
+    BANKDATA.banks.push({ bank: account.new.bank, country: "ES", validUntil: null, source: "statement", accounts: [acc] });
+    i = bankAccounts().length - 1;
+  } else {
+    i = bankAccounts().findIndex(a => a.id === account.id);
+    acc = BANKDATA.banks.flatMap(b => b.accounts)[i];
+  }
+  const known = new Set(TX.filter(t => t.acc === i).map(t => t.ref)), seen = {};
+  let added = 0, already = 0;
+  for (const x of txs) {
+    const k = `${i}|${x.date}|${x.desc}|${x.amount}`, ref = `${k}|${seen[k] = (seen[k] || 0) + 1}`;
+    if (known.has(ref)) { already++; continue; }
+    known.add(ref); added++;
+    TX.push({ d: x.date, time: x.time, booked: x.date, a: toEur(x.amount, acc.currency) ?? x.amount, orig: x.amount, cur: acc.currency, n: x.name || x.desc, r: x.desc, acc: i, ref,
+      m: x.name || x.desc, cat: x.category || "Other", sub: "", detail: "", note: "", mine: false, memo: "" });
+  }
+  TX.sort((p, q) => (p.d + p.time).localeCompare(q.d + q.time));
+  const mine = TX.filter(t => t.acc === i), from = anchor ? anchor.date : "";
+  acc.balance = Math.round(((anchor ? anchor.balance : 0) + mine.filter(t => t.booked > from).reduce((s, t) => s + t.orig, 0)) * 100) / 100;
+  acc.balanceDate = mine.map(t => t.booked).concat(from).sort().pop();
+  savingsCache = null; otherCache = null; render();
+  return { kind: "rows", added, already, label, account: acc.id };
+}
+
+// The sheet where a file is checked before it's imported: which account, and (the first time) what's in each column
+let mapCtx = null;   // { name, rows, profile, resolve }
+// "unsure": the columns match a saved bank's files but the titles and file name don't, so it may be another bank
+function askMapping(name, rows, known, unsure) {
+  return new Promise(resolve => {
+    // when unsure, a fresh guess: another bank may show amounts or dates differently (and it gets its own saved way of reading)
+    const profile = known && !unsure ? { ...known, cols: { ...known.cols } } : StatementImport.guessProfile(rows, known ? known.headerRow : undefined);
+    mapCtx = { name, rows, resolve, known: !!known && !unsure, profile };
+    const f = document.getElementById("map-form"), accs = fileAccounts();
+    f.reset();
+    f.account.innerHTML = (unsure ? `<option value="">Choose…</option>` : "") +
+      accs.map(a => `<option value="${esc(a.id)}">${esc(accountName(a))}</option>`).join("") + `<option value="new">A new account…</option>`;
+    f.account.value = unsure ? "" : known && accs.some(a => a.id === known.accountId) ? known.accountId : "new";
+    f.accCur.innerHTML = ["EUR", ...Object.keys(FX).sort()].map(c => `<option>${c}</option>`).join("");
+    f.querySelector(".map-cols").open = !mapCtx.known;
+    document.getElementById("dlg-map-title").textContent = `Import ${name}`;
+    document.getElementById("map-lede").textContent = unsure
+      ? `This file has the same columns as the files for ${known.label || "another account"}, but it may come from another bank. Choose the account it goes into, and check the columns below.`
+      : known ? "This file is read like the last one from this bank. Check the account and the first rows, then import."
+      : "The first file from a bank: check what the app found in each column. Next time, files like this one are read the same way.";
+    fillMapColumns();
+    openSheet("dlg-map");
+  });
+}
+// the column lists and settings from mapCtx.profile
+function fillMapColumns() {
+  const f = document.getElementById("map-form"), { rows, profile: p } = mapCtx;
+  const head = rows[p.headerRow] || [], width = Math.max(head.length, ...rows.slice(p.headerRow + 1, p.headerRow + 30).map(r => r.length));
+  const opts = Array.from({ length: width }, (_, i) => `<option value="${i}">${esc(StatementImport.columnName(rows, p.headerRow, i))}</option>`).join("");
+  for (const k of ["date", "desc", "name", "amount", "in", "out", "balance", "category", "sign", "fee", "status"]) {
+    f[k].innerHTML = (["date", "desc", "amount", "in", "out"].includes(k) ? `<option value="-1">Choose…</option>` : `<option value="-1">None</option>`) + opts;
+    f[k].value = String(p.cols[k] != null ? p.cols[k] : -1);
+  }
+  f.mode.value = p.cols.amount >= 0 || (p.cols.in < 0 && p.cols.out < 0) ? "one" : "two";
+  f.dateFormat.value = p.dateFormat; f.decimal.value = p.decimal; f.flip.checked = !!p.flip; f.headerRow.value = p.headerRow + 1;
+  const show = rows.slice(p.headerRow, p.headerRow + 5);
+  // Excel keeps dates as numbers (46027 = 05/01/2026): columns full of them are shown as dates
+  const sample = rows.slice(p.headerRow + 1, p.headerRow + 21);
+  const excelDates = Array.from({ length: width }, (_, i) => { const v = sample.map(r => r[i]).filter(x => x !== "" && x != null); return v.length > 0 && v.every(x => typeof x === "number" && x > 20000 && x < 80000); });
+  const cell = (v, i) => excelDates[i] && typeof v === "number" ? fmtDate(StatementImport.parseDate(v).date) : v == null ? "" : v;
+  f.querySelector(".map-raw").innerHTML = `<table class="subtable"><thead><tr>${Array.from({ length: width }, (_, i) => `<th>${esc(StatementImport.columnName(rows, p.headerRow, i))}</th>`).join("")}</tr></thead><tbody>${
+    show.slice(1).map(r => `<tr>${Array.from({ length: width }, (_, i) => `<td>${esc(cell(r[i], i))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  updateMap();
+}
+// read the sheet back into mapCtx.profile and show how the file will be read
+function updateMap() {
+  const f = document.getElementById("map-form"), p = mapCtx.profile, n = k => +f[k].value, two = f.mode.value === "two";
+  p.cols = { date: n("date"), desc: n("desc"), name: n("name"), balance: n("balance"), category: n("category"),
+    amount: two ? -1 : n("amount"), in: two ? n("in") : -1, out: two ? n("out") : -1, sign: two ? -1 : n("sign"), fee: n("fee"), status: n("status") };
+  f.sign.closest("label").hidden = two;
+  p.dateFormat = f.dateFormat.value; p.decimal = f.decimal.value; p.flip = f.flip.checked;
+  f.querySelectorAll(".mode-one").forEach(el => el.hidden = two);
+  f.querySelectorAll(".mode-two").forEach(el => el.hidden = !two);
+  const isNew = f.account.value === "new";
+  f.querySelector(".map-new").hidden = !isNew;
+  const acc = fileAccounts().find(a => a.id === f.account.value), cur = isNew ? f.accCur.value : acc ? acc.currency : "EUR";
+  const { txs, skipped, excluded } = StatementImport.applyProfile(mapCtx.rows, p);
+  const dates = txs.map(t => t.date).sort(), last = dates[dates.length - 1];
+  // the balance: from the file's balance column if it has one, else what you type
+  f.querySelector(".map-anchor").hidden = p.cols.balance >= 0;
+  document.getElementById("map-anchor-label").textContent = last ? `Balance on ${fmtDate(last)}, after the last transaction (optional)` : "Balance after the last transaction (optional)";
+  const sign = p.cols.balance >= 0 ? StatementImport.signFromBalance(txs) : null, lb = p.cols.balance >= 0 ? StatementImport.latestBalance(txs) : null;
+  const sumIn = txs.reduce((s, t) => s + Math.max(0, t.amount), 0), sumOut = txs.reduce((s, t) => s + Math.min(0, t.amount), 0);
+  f.querySelector(".map-preview").innerHTML = !txs.length
+    ? `<p class="down" style="font-size:14px">No transactions found with these columns. Check the date and amount columns${mapCtx.known ? " under “What's in each column”" : ""}.</p>`
+    : `<table class="subtable"><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th></tr></thead><tbody>${
+        txs.slice(0, 5).map(t => `<tr><td>${fmtDate(t.date)}${t.time ? " " + t.time : ""}</td><td>${esc(t.desc)}${t.name && t.name !== t.desc ? `<span class="sub">${esc(t.name)}</span>` : ""}</td><td class="num ${cls(t.amount)}">${money(t.amount, cur)}</td></tr>`).join("")}</tbody></table>
+      <p class="hint" style="margin-top:8px">${num(txs.length, 0)} transaction${txs.length === 1 ? "" : "s"} from ${fmtDate(dates[0])} to ${fmtDate(last)} · in ${money(sumIn, cur)} · out ${money(-sumOut, cur)}${
+        skipped ? ` · ${num(skipped, 0)} row${skipped === 1 ? "" : "s"} without a date or amount left out` : ""}${
+        excluded ? ` · ${num(excluded, 0)} declined or pending left out` : ""}${
+        lb ? `<br>Balance on ${fmtDate(lb.date)}: ${money(lb.balance, cur)}` : ""}${
+        sign === "same" ? ` <span class="ok">· matches the amounts ✓</span>` : sign === "flip" ? `<br><span class="down">The amounts go the opposite way to the balance column: tick “Spending is shown as a positive number”.</span>` : ""}</p>`;
+  const go = document.getElementById("map-go");
+  go.textContent = txs.length ? `Import ${num(txs.length, 0)} Transaction${txs.length === 1 ? "" : "s"}` : "Import";
+  go.disabled = !txs.length;
+}
+document.getElementById("map-form").addEventListener("input", e => {
+  if (!mapCtx) return;
+  if (e.target.name === "headerRow") {   // another row holds the column names: guess the columns again from there
+    const r = parseInt(e.target.value, 10) - 1;
+    if (r >= 0 && r < mapCtx.rows.length - 1) { mapCtx.profile = StatementImport.guessProfile(mapCtx.rows, r); fillMapColumns(); }
+    return;
+  }
+  updateMap();
+});
+document.getElementById("map-form").addEventListener("change", e => { if (mapCtx && e.target.tagName === "SELECT") updateMap(); });
+document.getElementById("map-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, p = mapCtx.profile;
+  updateMap();
+  if (p.cols.date < 0 || (p.cols.amount < 0 && p.cols.in < 0 && p.cols.out < 0)) return say("map-msg", "Choose the date and amount columns under “What's in each column”.", false);
+  const { txs } = StatementImport.applyProfile(mapCtx.rows, p);
+  if (!txs.length) return;
+  let account, label;
+  if (!f.account.value) { f.account.focus(); return say("map-msg", "Choose the account this file goes into.", false); }
+  if (f.account.value === "new") {
+    const bank = f.bank.value.trim(), name = f.accName.value.trim() || ACCOUNT_TYPES[f.accType.value];
+    if (!bank) { f.bank.focus(); return say("map-msg", "Type the bank's name for the new account.", false); }
+    account = { new: { bank, name, type: f.accType.value, currency: f.accCur.value } }; label = `${bank} · ${name}`;
+  } else {
+    account = { id: f.account.value }; label = accountName(fileAccounts().find(a => a.id === f.account.value) || { bank: f.account.value });
+  }
+  let anchor = null;
+  if (p.cols.balance >= 0) anchor = StatementImport.latestBalance(txs);
+  else if (f.anchor.value.trim()) {
+    const v = parseAmount(f.anchor.value);
+    if (isNaN(v)) { f.anchor.focus(); return say("map-msg", "Please check the balance (or leave it empty).", false); }
+    anchor = { balance: v, date: txs.map(t => t.date).sort().pop() };
+  }
+  const ctx = mapCtx; mapCtx = null;
+  closeSheet(f);
+  ctx.resolve({ profile: { ...p, cols: { ...p.cols } }, account, anchor, txs, label });
+});
+document.getElementById("dlg-map").addEventListener("close", () => { if (mapCtx) { const c = mapCtx; mapCtx = null; c.resolve(null); } });
 
 // greeting by time of day, and the bank connection end dates in Help
 function greet() {
@@ -1849,20 +2208,66 @@ function renderBank() {
   renderAccounts();
   renderFlow();
   renderCats();
+  renderRecurring();
   renderTxList();
 }
+
+// Regular payments: subscriptions, rent and bills paid at a steady rhythm (Money.recurring), with price rises
+function renderRecurring() {
+  const card = document.getElementById("recurring-card"), today = new Date().toLocaleDateString("sv-SE");
+  const all = Money.recurring(TX.filter(t => SPEND_CATS.includes(t.cat) && t.cat !== "Cash"), today);
+  // ones you marked "Not regular" (kept in your settings, by shop or person)
+  const notReg = new Set(state.settings.notRegular || []), isHidden = r => notReg.has(recKey(r.merchant));
+  const list = all.filter(r => !isHidden(r)), hiddenList = all.filter(isHidden);
+  const active = list.filter(r => !r.ended), ended = list.filter(r => r.ended);
+  card.hidden = !all.length;
+  if (!all.length) return;
+  const perYear = active.reduce((s, r) => s + r.perYear, 0), rises = active.filter(r => r.rise);
+  document.getElementById("rec-note").innerHTML = `${num(active.length, 0)} regular payment${active.length === 1 ? "" : "s"} · about ${eur0.format(perYear / 12)} a month (${eur0.format(perYear)} a year)` +
+    (rises.length ? ` · <span class="down">${num(rises.length, 0)} went up</span>` : "");
+  const when = r => ({ weekly: "every week", monthly: "every month", "every 3 months": "every 3 months", yearly: "every year" })[r.period];
+  const row = r => `<tr><td class="who"><button type="button" class="tx-name" data-rec="${esc(r.merchant)}">${esc(r.merchant)}</button><span class="sub">${esc(r.cat)}${
+      r.rise ? ` · <span class="down">up from ${eur.format(r.rise.from)} in ${monthLabel(r.rise.date.slice(0, 7), true)}</span>` : ""}</span></td>
+    <td>${when(r)}</td><td class="num">${eur.format(r.amount)}</td><td class="num">${eur0.format(r.perYear)}</td>
+    <td>${r.ended ? `last on ${fmtDate(r.last)}` : `${r.next < today ? "due" : "next"} about ${fmtDate(r.next)}`}</td>
+    <td>${isHidden(r) ? `<button type="button" class="link-btn" data-undoreg="${esc(r.merchant)}">Undo</button>`
+      : `<button type="button" class="link-btn" data-notreg="${esc(r.merchant)}" title="Take it off this list (its transactions don't change)">Not regular</button>`}</td></tr>`;
+  const head = `<thead><tr><th>Shop or person</th><th>How often</th><th class="num">Amount</th><th class="num">A year</th><th></th><th></th></tr></thead>`;
+  const table = rows => `<div class="table-scroll"><table class="subtable">${head}<tbody>${rows.map(row).join("")}</tbody></table></div>`;
+  document.getElementById("recurring").innerHTML = (active.length ? table(active) : `<p class="hint">None right now.</p>`) +
+    (ended.length ? `<details class="health-notes"><summary>${num(ended.length, 0)} that seem to have stopped</summary>${table(ended)}</details>` : "") +
+    (hiddenList.length ? `<details class="health-notes" id="rec-hidden"><summary>${num(hiddenList.length, 0)} you marked as not regular</summary>${table(hiddenList)}</details>` : "");
+}
+const recKey = m => String(m || "").trim().toLowerCase();
+// a regular payment's name: its transactions
+document.getElementById("recurring").addEventListener("click", e => {
+  const nr = e.target.closest("[data-notreg],[data-undoreg]");
+  if (nr) {
+    const k = recKey(nr.dataset.notreg ?? nr.dataset.undoreg), list = (state.settings.notRegular || []).filter(x => x !== k);
+    if (nr.dataset.notreg != null) list.push(k);
+    state.settings = { ...state.settings, notRegular: list };
+    save(); renderRecurring();
+    toast(nr.dataset.notreg != null ? `${nr.dataset.notreg} taken off regular payments.` : `${nr.dataset.undoreg} is back in regular payments.`);
+    return;
+  }
+  const b = e.target.closest("[data-rec]"); if (!b) return;
+  document.getElementById("txl-q").value = b.dataset.rec;
+  document.getElementById("txl-period").value = "ALL"; document.getElementById("txl-cat").value = ""; document.getElementById("txl-dir").value = ""; document.getElementById("txl-status").value = "";
+  txlLimit = 100; showPage("transactions"); renderTxList();
+});
 
 function renderAccounts() {
   const el = document.getElementById("accounts"), banner = document.getElementById("bank-banner");
   const accs = bankAccounts(), manual = state.manual || [];
-  const typeName = { CACC: "Current account", SVGS: "Savings account", CARD: "Credit card", LOAN: "Loan" };
   let rows = accs.map(a => {
     const e = toEur(a.balance, a.currency);
-    const status = a.status ? esc(a.status) + (a.status !== "closed" ? ` · <button type="button" class="link-btn" data-fixed="${esc(fixedKey(a.bank))}">Update</button>` : "") : a.source === "statement"
-      ? `from your statements, up to ${a.balanceDate ? fmtDate(a.balanceDate) : "—"}`
+    const status = a.status ? esc(a.status) + (a.status !== "closed" ? ` · <button type="button" class="link-btn" data-fixed="${esc(fixedKey(a.bank))}">Update</button>` : "")
+      : a.fromFiles ? `${a.typed ? `balance you typed on ${fmtDate(a.balanceDate)}` : `from your files, up to ${a.balanceDate ? fmtDate(a.balanceDate) : "—"}`}${
+          a.paidFrom ? ` · bills paid from ${esc(a.paidFrom)} taken off` : ""} · <button type="button" class="link-btn" data-fixed="${esc(a.id)}">Update</button>${a.custom ? `<button type="button" class="link-btn" data-remove-acc="${esc(a.id)}">Remove</button>` : ""}`
+      : a.source === "statement" ? `from your statements, up to ${a.balanceDate ? fmtDate(a.balanceDate) : "—"}`
       : `connected until ${fmtDate(a.validUntil)}${a.lastFetch ? ` · updated ${fmtStamp(a.lastFetch)}` : ""}`;
     return `<div class="acct-row"><i class="sw" style="background:${a.type === "CARD" ? "var(--s2)" : "var(--s1)"}"></i>
-      <div class="name">${esc(a.bank)} · ${typeName[a.type] || "Account"}
+      <div class="name">${esc(accountName(a))}
         <small>${esc(a.currency)}${a.ibanLast4 ? ` ·· ${esc(a.ibanLast4)}` : ""} · ${status}${a.error ? ` · <span class="down">couldn't refresh</span>` : ""}</small></div>
       <div class="amt">${a.balance == null ? "—" : money(a.balance, a.currency)}${a.currency !== "EUR" && e != null ? `<small>≈ ${eur.format(e)}</small>` : ""}</div></div>`;
   }).join("");
@@ -1983,7 +2388,6 @@ let catBefore = null;
 function selectMonth(k) {
   if (k && catRange !== "M:" + k) { if (!catRange.startsWith("M:")) catBefore = catRange; catRange = "M:" + k; }
   else { catRange = catBefore || "3M"; catBefore = null; }
-  openCat = null;
   renderFlow(); renderCats();
   if (catRange.startsWith("M:")) {
     const card = document.getElementById("cats").closest(".card"), r = card.getBoundingClientRect();
@@ -2010,40 +2414,16 @@ function renderCats() {
     (catRange.startsWith("M:") ? `<button type="button" data-cat="CLEAR" aria-pressed="true" aria-label="Show all months again">${monthLabel(catRange.slice(2), true)} ✕</button>` : "");
   const el = document.getElementById("cats"), note = document.getElementById("cat-note");
   if (!TX.length) { el.innerHTML = ""; note.textContent = ""; return; }
-  // main category -> subcategory -> detail, like a pivot table
-  const p = catPeriod(), sums = {}, tree = {};
-  for (const t of TX) {
-    if (t.d < p.from || t.d > p.to) continue;
-    sums[t.cat] = (sums[t.cat] || 0) + t.a;
-    const c = (tree[t.cat] = tree[t.cat] || {});
-    const s = (c[t.sub] = c[t.sub] || { total: 0, kids: {}, merchants: {} });
-    s.total += t.a;
-    if (t.detail) s.kids[t.detail] = (s.kids[t.detail] || 0) + t.a;
-    else { const mm = (s.merchants[t.m] = s.merchants[t.m] || { n: 0, total: 0 }); mm.n++; mm.total += t.a; }
-  }
+  // each category's total in the period (what's inside each one: its review, openReview)
+  const p = catPeriod(), sums = {};
+  for (const t of TX) if (t.d >= p.from && t.d <= p.to) sums[t.cat] = (sums[t.cat] || 0) + t.a;
   const spend = SPEND_CATS.map(cat => ({ cat, v: -(sums[cat] || 0) })).filter(x => Math.abs(x.v) >= 0.5).sort((a, b) => b.v - a.v);
   const totalSpend = spend.reduce((s, x) => s + x.v, 0);
   note.innerHTML = `${p.label}: spent <b>${eur0.format(totalSpend)}</b>` + (p.months > 1 ? ` · about ${eur0.format(totalSpend / p.months)} a month` : "");
   const maxV = Math.max(1, ...spend.map(x => x.v));
-  const shown = v => (v < 0 ? "−" : "") + eur.format(Math.abs(v));
-  const detail = cat => {
-    const sign = SPEND_CATS.includes(cat) ? -1 : 1;   // spending shown as a positive amount
-    const subs = Object.entries(tree[cat] || {}).sort((a, b) => (a[0] === "") - (b[0] === "") || sign * (b[1].total - a[1].total));
-    let rows = "";
-    for (const [sub, s] of subs) {
-      rows += `<tr><td><b>${sub ? esc(sub) : `<span style="color:var(--muted)">No subcategory</span>`}</b></td><td class="num"><b>${shown(sign * s.total)}</b></td></tr>`;
-      for (const [d, v] of Object.entries(s.kids).sort((a, b) => sign * (b[1] - a[1])))
-        rows += `<tr><td style="padding-left:24px">${esc(d)}</td><td class="num">${shown(sign * v)}</td></tr>`;
-      const ms = Object.entries(s.merchants).sort((a, b) => sign * (b[1].total - a[1].total));
-      for (const [m, x] of ms.slice(0, sub ? 3 : 8))
-        rows += `<tr><td style="padding-left:24px;color:var(--text-2)">${esc(m)} <span style="color:var(--muted)">· ${x.n} ${x.n === 1 ? "payment" : "payments"}</span></td><td class="num" style="color:var(--text-2)">${shown(sign * x.total)}</td></tr>`;
-      if (ms.length > (sub ? 3 : 8)) rows += `<tr><td style="padding-left:24px;color:var(--muted)" colspan="2">…and ${ms.length - (sub ? 3 : 8)} more</td></tr>`;
-    }
-    return `<div class="cat-detail"><table class="subtable"><tbody>${rows}</tbody></table></div>`;
-  };
-  const row = (cat, barV, muted, extra) => `<div class="cat-row${muted ? " muted" : ""}" data-open="${esc(cat)}" role="button" tabindex="0" aria-expanded="${openCat === cat}">
+  const row = (cat, barV, muted, extra) => `<div class="cat-row${muted ? " muted" : ""}" data-review="${esc(cat)}" role="button" tabindex="0" aria-haspopup="dialog" title="See ${esc(cat)} month by month">
       <span class="lbl-txt">${esc(cat)}</span><div><div class="cat-bar" style="width:${Math.max(0, barV) * 100}%"></div></div>
-      <span class="cat-amt">${extra}</span></div>${openCat === cat ? detail(cat) : ""}`;
+      <span class="cat-amt">${extra}</span></div>`;
   let html = spend.map(x => row(x.cat, x.v / maxV, false,
     `${(x.v < 0 ? "−" : "") + eur0.format(Math.abs(x.v))}<small>${totalSpend > 0 && x.v > 0 ? num(x.v / totalSpend * 100, 0) + "%" : x.v < 0 ? "paid back" : ""}${p.months > 1 ? ` · ${eur0.format(x.v / p.months)}/mo` : ""}</small>`)).join("");
   if (!spend.length) html = `<p class="hint" style="font-size:14px">No spending in this period.</p>`;
@@ -2070,13 +2450,122 @@ document.getElementById("cat-ranges").addEventListener("click", e => {
   if (hadMonth) renderFlow();   // un-highlight the month
 });
 const cats = document.getElementById("cats");
-cats.addEventListener("click", e => {
-  if (e.target.closest(".cat-detail")) return;
-  const r = e.target.closest(".cat-row"); if (!r) return;
-  openCat = openCat === r.dataset.open ? null : r.dataset.open;
-  renderCats();
-});
+cats.addEventListener("click", e => { const r = e.target.closest(".cat-row"); if (r) openReview(r.dataset.review); });
 cats.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("cat-row")) { e.preventDefault(); e.target.click(); } });
+
+// ---- A category, month by month: how this month compares with a usual one, what made the difference, what's inside ----
+let rv = null;   // { cat, months, sel }
+function openReview(cat) {
+  rv = { cat, months: 12, sel: catRange.startsWith("M:") ? catRange.slice(2) : null };
+  renderReview();
+  openSheet("dlg-review");
+}
+function renderReview() {
+  const { cat } = rv, spend = SPEND_CATS.includes(cat), sign = IN_CATS.includes(cat) ? 1 : -1;   // spending shown as positive
+  const keys = lastMonths(rv.months), cur = keys[keys.length - 1];
+  const all = TX.filter(t => t.cat === cat);
+  const byMonth = new Map(keys.map(k => [k, { k, total: 0, tx: [] }]));
+  for (const t of all) { const m = byMonth.get(t.d.slice(0, 7)); if (m) { m.total += sign * t.a; m.tx.push(t); } }
+  const data = [...byMonth.values()];
+  // a usual month: the average of the last 12 full months (months with nothing count as 0)
+  const year = lastMonths(13).slice(0, -1), yearTx = all.filter(t => t.d.slice(0, 7) >= year[0] && t.d.slice(0, 7) <= year[11]);
+  const yearTotal = sign * yearTx.reduce((s, t) => s + t.a, 0), usual = yearTotal / 12;
+  if (!rv.sel || !byMonth.has(rv.sel)) rv.sel = byMonth.get(cur).tx.length ? cur : keys[keys.length - 2];
+  const sel = byMonth.get(rv.sel), selLabel = monthLabel(rv.sel, true) + (rv.sel === cur ? " so far" : "");
+  const peak = data.slice().sort((a, b) => b.total - a.total)[0];
+  const vsUsual = v => usual > 0.5 && Math.abs(v - usual) >= 1 ? `${v > usual ? "+" : "−"}${num(Math.abs(v - usual) / usual * 100, 0)}% vs usual` : "about usual";
+
+  document.getElementById("dlg-review-title").textContent = cat;
+  document.getElementById("rv-kind").textContent = spend ? "Spending" : IN_CATS.includes(cat) ? "Money in" : "Not counted as spending";
+  document.getElementById("rv-ranges").innerHTML = [[12, "12 months"], [24, "24 months"]].map(([k, l]) => `<button type="button" data-rv="${k}" aria-pressed="${k === rv.months}">${l}</button>`).join("");
+  const stat = (k, v, small) => `<div class="rv-stat"><div class="k">${k}</div><div class="v">${v}</div>${small ? `<small>${small}</small>` : ""}</div>`;
+  document.getElementById("rv-stats").innerHTML =
+    stat(esc(selLabel), eur0.format(sel.total), rv.sel === cur && usual > 0.5 ? `${num(sel.total / usual * 100, 0)}% of a usual month` : vsUsual(sel.total)) +
+    stat("A usual month", eur0.format(usual), "average of the last 12 full months") +
+    stat("Last 12 full months", eur0.format(yearTotal), `${num(yearTx.length, 0)} transaction${yearTx.length === 1 ? "" : "s"}`) +
+    (peak && peak.total > 0 ? stat("Highest month", eur0.format(peak.total), monthLabel(peak.k, true)) : "");
+
+  // the chart: one bar per month, the chosen one in full colour, a dashed line for a usual month
+  const svg = document.getElementById("rv-chart"), W = 1000, H = 250, m = { t: 14, r: 8, b: 28, l: 56 };
+  const maxY = Math.max(1, usual, ...data.map(x => x.total)), step = niceStep(maxY / 4), yMax = Math.ceil(maxY / step) * step;
+  const y = v => H - m.b - Math.max(0, v) / yMax * (H - m.t - m.b);
+  const slot = (W - m.l - m.r) / data.length, bw = Math.min(34, slot - 6), color = spend ? "--s2" : IN_CATS.includes(cat) ? "--s1" : "--axis";
+  let g = "";
+  for (let v = 0; v <= yMax + 1e-6; v += step) {
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--grid" : "--axis"})"/>`;
+    g += `<text class="tick" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v ? kEur(v) : "0"}</text>`;
+  }
+  const every = data.length > 12 ? 3 : 1;
+  data.forEach((x, i) => {
+    const cx = m.l + slot * i + slot / 2, x0 = cx - bw / 2, top = y(x.total), h = H - m.b - top, r = Math.min(4, h, bw / 2);
+    const chosen = x.k === rv.sel, op = chosen ? 1 : x.k === cur ? 0.3 : 0.45;
+    if (chosen) g += `<rect x="${m.l + slot * i + 2}" y="${m.t}" width="${slot - 4}" height="${H - m.t - m.b}" rx="8" fill="var(--seg)"/>`;
+    if (h > 0.5) g += `<path d="M${x0},${H - m.b} V${top + r} Q${x0},${top} ${x0 + r},${top} H${x0 + bw - r} Q${x0 + bw},${top} ${x0 + bw},${top + r} V${H - m.b} Z" fill="var(${color})" opacity="${op}"/>`;
+    if (i % every === 0 || x.k === cur || chosen) g += `<text class="tick" x="${cx}" y="${H - m.b + 18}" text-anchor="middle"${chosen ? ' style="fill:var(--text);font-weight:600"' : ""}>${x.k === cur ? "Now" : monthLabel(x.k)}</text>`;
+    g += `<rect class="rv-hit" data-k="${x.k}" x="${m.l + slot * i}" y="${m.t}" width="${slot}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer" tabindex="0" role="button" aria-pressed="${chosen}" aria-label="${monthLabel(x.k, true)}: ${eur0.format(x.total)}"/>`;
+  });
+  if (usual > 0.5) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(usual)}" y2="${y(usual)}" stroke="var(--text-2)" stroke-width="1.5" stroke-dasharray="5 5" pointer-events="none"/>` +
+    `<text class="tick" x="${W - m.r}" y="${y(usual) - 6}" text-anchor="end" style="fill:var(--text-2)" pointer-events="none">usual ${eur0.format(usual)}</text>`;
+  svg.innerHTML = g;
+  svg.setAttribute("aria-label", `${cat}, month by month`);
+  const tip = document.getElementById("rv-tip");
+  svg.onclick = e => { const hit = e.target.closest(".rv-hit"); if (hit) { rv.sel = hit.dataset.k; tip.style.display = "none"; renderReview(); } };
+  svg.onkeydown = e => { const hit = e.target.closest(".rv-hit"); if (hit && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rv.sel = hit.dataset.k; renderReview(); } };
+  svg.onmousemove = e => {
+    const hit = e.target.closest(".rv-hit"); if (!hit) { tip.style.display = "none"; return; }
+    const x = byMonth.get(hit.dataset.k), i = keys.indexOf(x.k), rect = svg.getBoundingClientRect(), scale = rect.width / W;
+    tip.innerHTML = `<b>${monthLabel(x.k, true)}${x.k === cur ? " (so far)" : ""}</b><table><tr><td>${eur.format(x.total)}</td><td>${vsUsual(x.total)}</td></tr></table>
+      <div style="color:var(--muted);font-size:12px;margin-top:4px">${x.tx.length} transaction${x.tx.length === 1 ? "" : "s"} · click to see them</div>`;
+    tip.style.display = "block";
+    const left = (m.l + slot * (i + 1)) * scale + 8, tw = tip.offsetWidth;
+    tip.style.left = (left + tw > rect.width ? (m.l + slot * i) * scale - tw - 8 : left) + "px";
+    tip.style.top = Math.max(0, y(x.total) * scale - 10) + "px";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; };
+
+  // the chosen month: what made it different from a usual one, and what was in it
+  const group = (list, key) => { const o = new Map(); for (const t of list) { const k = key(t); const v = o.get(k) || { k, total: 0, n: 0 }; v.total += sign * t.a; v.n++; o.set(k, v); } return [...o.values()]; };
+  // compared by subcategory when you use them for this category (Groceries › Lidl), else shop by shop
+  const bySub = yearTx.filter(t => t.sub).length >= yearTx.length / 2, keyOf = t => (bySub ? t.sub || "No subcategory" : t.m);
+  const usualBy = new Map(group(yearTx, keyOf).map(v => [v.k.toLowerCase(), { name: v.k, usual: v.total / 12 }]));
+  const monthsOf = new Map();   // in how many of the 12 months each one appears
+  for (const t of yearTx) { const k = keyOf(t).toLowerCase(); (monthsOf.get(k) || monthsOf.set(k, new Set()).get(k)).add(t.d.slice(0, 7)); }
+  const inMonth = new Map(group(sel.tx, keyOf).map(v => [v.k.toLowerCase(), v]));
+  const diffs = [...new Set([...usualBy.keys(), ...inMonth.keys()])].map(k => {
+    const now = (inMonth.get(k) || { total: 0 }).total, u = usualBy.get(k) || { usual: 0 };
+    return { name: (inMonth.get(k) || u).k || u.name, now, usual: u.usual, diff: now - u.usual, regular: (monthsOf.get(k) || new Set()).size >= 4 };
+  });
+  const gap = sel.total - usual, partial = rv.sel === cur;
+  let why = "";
+  if (!partial && usual > 0.5 && Math.abs(gap) >= Math.max(10, usual * 0.1)) {
+    // only what explains a real part of the difference. A higher month: whatever caused it (a trip, a big buy).
+    // A lower month: things you pay most months that were lower or missing (not last winter's one-off trip).
+    const top = diffs.filter(d => Math.sign(d.diff) === Math.sign(gap) && Math.abs(d.diff) >= Math.max(8, Math.abs(gap) * 0.15) && (gap > 0 || d.regular))
+      .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff)).slice(0, 3);
+    const explained = top.reduce((s, d) => s + Math.abs(d.diff), 0);
+    if (top.length && explained >= Math.abs(gap) * 0.4) why = `<div style="font-size:14px;margin-bottom:2px">${gap > 0 ? "More than usual, mostly from:" : "Less than usual, mostly from:"}</div><ul class="rv-why">${top.map(d =>
+      `<li><b>${esc(d.name)}</b>: ${eur0.format(d.now)} <small style="color:var(--muted)">(usually ${eur0.format(d.usual)} a month)</small></li>`).join("")}</ul>`;
+    else if (gap > 0) why = `<div style="font-size:14px;margin-bottom:6px;color:var(--text-2)">A bit more than usual all round, not from one ${bySub ? "subcategory" : "shop or person"} in particular.</div>`;
+  }
+  const lines = (list, n) => { const max = Math.max(1, ...list.map(v => Math.abs(v.total))); return list.slice(0, n).map(v => `<div class="rv-line"><span class="name">${esc(v.k || "No subcategory")} <small>· ${v.n}</small></span><div><div class="bar" style="width:${Math.abs(v.total) / max * 100}%;background:var(${color})"></div></div><span class="amt">${eur.format(v.total)}</span></div>`).join(""); };
+  const subs = group(sel.tx, t => t.sub).sort((a, b) => b.total - a.total), shops = group(sel.tx, t => t.m).sort((a, b) => b.total - a.total);
+  const txs = sel.tx.slice().sort((a, b) => (b.d + b.time).localeCompare(a.d + a.time));
+  document.getElementById("rv-month").innerHTML = !sel.tx.length ? `<p class="rv-month-head">${esc(selLabel)}: nothing</p>` :
+    `<p class="rv-month-head">${esc(selLabel)}: ${eur.format(sel.total)}${partial ? "" : ` · <span class="${spend ? (gap > 0 ? "down" : "up") : ""}">${vsUsual(sel.total)}</span>`}</p>` +
+    why +
+    `<div class="rv-cols">${subs.length > 1 || subs[0].k ? `<div><h3>By subcategory</h3>${lines(subs, 8)}</div>` : ""}<div><h3>Shops and people</h3>${lines(shops, 8)}${shops.length > 8 ? `<div class="hint" style="margin:4px 0 0">…and ${shops.length - 8} more</div>` : ""}</div></div>` +
+    `<h3 style="font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 4px">Transactions</h3><div class="table-scroll"><table class="subtable"><tbody>${txs.slice(0, 25).map(t =>
+      `<tr><td>${fmtDate(t.d)}</td><td style="white-space:normal">${esc(t.m)}${t.sub ? ` <small style="color:var(--muted)">· ${esc(t.sub)}</small>` : ""}</td><td class="num ${t.a > 0 ? "up" : ""}">${t.a > 0 ? "+" : "−"}${eur.format(Math.abs(t.a))}</td></tr>`).join("")}</tbody></table></div>` +
+    (txs.length > 25 ? `<div class="hint" style="margin:4px 0 0">…and ${txs.length - 25} more: see them all with the button below.</div>` : "");
+}
+document.getElementById("rv-ranges").addEventListener("click", e => { const b = e.target.closest("[data-rv]"); if (b) { rv.months = +b.dataset.rv; renderReview(); } });
+// the category's transactions on the Transactions page, for the chosen month's year (or this or last month)
+document.getElementById("rv-tx").addEventListener("click", () => {
+  const keys = lastMonths(2), period = rv.sel === keys[1] ? "THIS" : rv.sel === keys[0] ? "LAST" : rv.sel.slice(0, 4);
+  document.getElementById("txl-q").value = ""; document.getElementById("txl-cat").value = rv.cat; document.getElementById("txl-period").value = period;
+  document.getElementById("txl-dir").value = ""; document.getElementById("txl-status").value = "";
+  closeSheet(document.getElementById("rv-tx")); txlLimit = 100; showPage("transactions"); renderTxList();
+});
 
 // ---- Transactions list (to change categories, subcategories, details or notes, use Transactions.xlsx) ----
 let txlLimit = 100, txlOpen = null, txlSort = "date";
@@ -2120,7 +2609,7 @@ function renderTxList() {
   const rows = txlFiltered(), shown = rows.slice(0, txlLimit);
   const sumIn = rows.reduce((s, t) => s + Math.max(0, t.a), 0), sumOut = rows.reduce((s, t) => s + Math.min(0, t.a), 0);
   const mine = TX.reduce((n, t) => n + (t.mine ? 1 : 0), 0);
-  info.innerHTML = `${num(rows.length, 0)} transactions · out ${eur.format(Math.abs(sumOut))} · in ${eur.format(sumIn)} &nbsp;·&nbsp; ${num(mine, 0)} of ${num(TX.length, 0)} sorted by you in Excel` +
+  info.innerHTML = `${num(rows.length, 0)} transactions · out ${eur.format(Math.abs(sumOut))} · in ${eur.format(sumIn)} &nbsp;·&nbsp; ${num(mine, 0)} of ${num(TX.length, 0)} sorted by you` +
     (BANKDATA.learnedMerchants ? ` · ${num(BANKDATA.learnedMerchants, 0)} merchants learned from your choices` : "") +
     (BANKDATA.learnedUsed ? `<br>${num(BANKDATA.learnedUsed, 0)} new transactions were sorted using your earlier choices.` : "") +
     (BANKDATA.excelNote ? `<br><span${excelWaiting() ? "" : ` class="down"`}>${esc(BANKDATA.excelNote)}</span>` : "");
@@ -2135,7 +2624,7 @@ function renderTxList() {
         <td>${fmtDate(t.d)}${t.time ? `<span class="sub">${t.time}</span>` : ""}</td>
         <td class="who"><button type="button" class="tx-name" data-open-tx="${esc(t.ref)}">${esc(t.m)}</button>${desc ? `<span class="sub">${esc(desc.slice(0, 90))}</span>` : ""}</td>
         <td class="num ${t.a > 0 ? "up" : ""}">${t.a > 0 ? "+" : "−"}${eur.format(Math.abs(t.a))}</td>
-        <td style="white-space:normal">${path}${t.mine ? "" : ` <span class="st" title="Guessed automatically">· guess</span>`}</td>
+        <td style="white-space:normal"><button type="button" class="cat-btn${path ? "" : " empty"}" data-edit-cat="${esc(t.ref)}" title="Change the category">${path || "Choose a category"}</button>${t.mine ? "" : ` <span class="st" title="Guessed automatically">· guess</span>`}</td>
         <td style="white-space:normal;min-width:120px">${esc(t.note)}</td></tr>`;
       if (txlOpen === t.ref) {
         html += `<tr class="tx-detail"><td colspan="5"><dl>
@@ -2162,6 +2651,63 @@ document.getElementById("txl").addEventListener("click", e => {
   if (open) { txlOpen = txlOpen === open.dataset.openTx ? null : open.dataset.openTx; renderTxList(); }
   if (sort) { const f = sort.dataset.sort; txlSort = txlSort === f ? "-" + f : f; renderTxList(); }
 });
+// ---- Changing a category here: shown at once, and written into Transactions.xlsx by the helper (fetch-bank -SetCategories) ----
+let catTx = null;
+const sameShop = t => TX.filter(o => o !== t && !o.mine && o.m.toLowerCase() === t.m.toLowerCase());
+document.getElementById("txl").addEventListener("click", e => {
+  const b = e.target.closest("[data-edit-cat]"); if (!b) return;
+  const t = TX.find(x => x.ref === b.dataset.editCat); if (!t) return;
+  catTx = t;
+  const f = document.getElementById("cat-form"), kinds = [["Spending", SPEND_CATS], ["Money in", IN_CATS], ["Not counted", SKIP_CATS]];
+  f.reset();
+  f.cat.innerHTML = kinds.map(([k, list]) => `<optgroup label="${k}">${list.map(c => `<option>${esc(c)}</option>`).join("")}</optgroup>`).join("") + `<option value="@new">A new category…</option>`;
+  f.cat.value = t.cat; f.sub.value = t.sub; f.detail.value = t.detail; f.note.value = t.note;
+  document.getElementById("dlg-cat-title").textContent = t.m;
+  document.getElementById("cat-lede").textContent = `${fmtDate(t.d)} · ${t.a > 0 ? "+" : "−"}${eur.format(Math.abs(t.a))}${t.r && t.r !== t.n ? " · " + t.r.slice(0, 80) : ""}`;
+  const others = sameShop(t);
+  document.getElementById("cat-all-row").hidden = !others.length;
+  document.getElementById("cat-all-label").textContent = `Also for the ${num(others.length, 0)} other transaction${others.length === 1 ? "" : "s"} from ${t.m} that ${others.length === 1 ? "is" : "are"} still a guess`;
+  catFormChange();
+  openSheet("dlg-cat");
+  f.cat.focus();
+});
+// the new-category fields, and the subcategories already used in the chosen category
+function catFormChange() {
+  const f = document.getElementById("cat-form"), isNew = f.cat.value === "@new";
+  f.querySelector(".cat-new").hidden = !isNew;
+  const subs = [...new Set(TX.filter(t => t.cat === f.cat.value && t.sub).map(t => t.sub))].sort();
+  document.getElementById("cat-subs").innerHTML = subs.map(s => `<option value="${esc(s)}">`).join("");
+}
+document.getElementById("cat-form").addEventListener("change", e => { if (e.target.name === "cat") catFormChange(); });
+document.getElementById("cat-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, t = catTx; if (!t) return;
+  let category = f.cat.value, newCategory = null;
+  if (category === "@new") {
+    category = f.newName.value.trim();
+    if (!category) { f.newName.focus(); return say("cat-msg", "Type a name for the new category.", false); }
+    if (![...SPEND_CATS, ...IN_CATS, ...SKIP_CATS].includes(category)) {
+      newCategory = { name: category, kind: f.newKind.value };
+      ({ Spending: SPEND_CATS, "Money in": IN_CATS, "Not counted": SKIP_CATS })[f.newKind.value].push(category);
+      CAT_LIST.push(newCategory);
+    }
+  }
+  const sub = f.sub.value.trim(), detail = f.detail.value.trim(), note = f.note.value.trim();
+  const updates = { [t.ref]: { category, sub, detail, note, checked: "Yes" } };
+  const others = f.all.checked && !document.getElementById("cat-all-row").hidden ? sameShop(t) : [];
+  for (const o of others) updates[o.ref] = { category, sub, checked: "Yes" };
+  // in this window straight away
+  Object.assign(t, { cat: category, sub, detail, note, mine: true });
+  for (const o of others) Object.assign(o, { cat: category, sub, mine: true });
+  otherCache = null; savingsCache = null; render();
+  closeSheet(f); catTx = null;
+  toast(others.length ? `Saved for ${num(others.length + 1, 0)} transactions.` : "Saved.");
+  if (DEMO) return;
+  postHelper("/set-categories", { updates, newCategory })
+    .then(r => { if (r.excelWaiting) toast("Saved. It goes into Excel when you close Transactions.xlsx."); })
+    .catch(err => toast(err instanceof HelperDown ? "Saved in this window only: the app's helper isn't running. Close Keel and open it again from its icon, then change it again." : "Couldn't save it in Excel: " + err.message));
+});
+
 // manual balances (savings and pockets the bank doesn't share)
 // savings the bank doesn't share (Flexible Cash Funds): you check them in the Revolut app and type them in here
 document.getElementById("accounts").addEventListener("click", e => {
@@ -2325,12 +2871,25 @@ document.getElementById("fund-form").addEventListener("submit", e => {
 // ---- Settings (and the app's version history) ----
 function fillSettings() {
   const f = document.getElementById("settings-form"), s = state.settings;
-  f.firstName.value = s.firstName || ""; f.sellFee.value = num(+s.sellFee || 0); f.otherMoneyMin.value = num(+s.otherMoneyMin || 0, 0); f.taxYear.value = s.taxYear;
+  f.firstName.value = s.firstName || ""; f.ownNames.value = s.ownNames || ""; f.sellFee.value = num(+s.sellFee || 0); f.otherMoneyMin.value = num(+s.otherMoneyMin || 0, 0); f.taxYear.value = s.taxYear;
   document.getElementById("tax-rows").innerHTML = s.taxBrackets.map(([top, rate], i) => `<tr>
       <td>${top == null ? `<span style="color:var(--muted)">and above</span>` : `<input name="top${i}" inputmode="decimal" value="${num(top, 0)}" style="margin:0">`}</td>
       <td><input name="rate${i}" inputmode="decimal" value="${num(rate * 100, rate * 100 % 1 ? 1 : 0)}" style="margin:0"></td></tr>`).join("");
+  renderProfiles();
   loadVersions();
 }
+function renderProfiles() {
+  const list = state.importProfiles;
+  document.getElementById("profiles-list").innerHTML = list.length ? list.map(p => `<div class="acct-row"><div class="name">${esc(p.label || "A bank's file")}
+      <small>like ${esc(p.sample || "a file")} · set up on ${fmtDate(p.updated || "")}</small></div>
+      <button type="button" class="link-btn" data-forget="${esc(p.id)}">Forget</button></div>`).join("")
+    : `<p class="hint" style="margin:0">None yet: they're added the first time you import a file from a bank.</p>`;
+}
+document.getElementById("profiles-list").addEventListener("click", e => {
+  const b = e.target.closest("[data-forget]"); if (!b) return;
+  state.importProfiles = state.importProfiles.filter(p => p.id !== b.dataset.forget);
+  save(); renderProfiles(); toast("Forgotten. The next file like it is set up again.");
+});
 document.getElementById("settings-form").addEventListener("submit", e => {
   e.preventDefault();
   const f = e.target, s = state.settings;
@@ -2339,7 +2898,7 @@ document.getElementById("settings-form").addEventListener("submit", e => {
   const brackets = s.taxBrackets.map(([top], i) => [top == null ? null : parseAmount(f["top" + i].value), parseNum(f["rate" + i].value) / 100]);
   const bad = brackets.some(([top, rate], i) => isNaN(rate) || rate < 0 || rate > 1 || (top != null && (isNaN(top) || (i && top <= brackets[i - 1][0]))));
   if (bad) return say("settings-msg", "Please check the tax brackets: each limit must be higher than the one before, and rates between 0 and 100.", false);
-  state.settings = { ...s, firstName: f.firstName.value.trim(), sellFee: fee, otherMoneyMin: min, taxYear: year, taxBrackets: brackets };
+  state.settings = { ...s, firstName: f.firstName.value.trim(), ownNames: f.ownNames.value.split(",").map(x => x.trim()).filter(Boolean).join(", "), sellFee: fee, otherMoneyMin: min, taxYear: year, taxBrackets: brackets };
   otherCache = null; save(); render(); greet(); closeSheet(f); toast("Settings saved.");
 });
 async function loadVersions() {
@@ -2347,7 +2906,7 @@ async function loadVersions() {
   if (DEMO) { el.innerHTML = `<p class="hint">In the app, earlier versions are listed here, so an update can be undone.</p>`; return; }
   el.innerHTML = `<p class="hint">Loading…</p>`;
   try {
-    const list = [].concat(await (await fetch(HELPER + "/versions")).json());
+    const list = [].concat(await (await hfetch(HELPER + "/versions")).json());
     el.innerHTML = list.length ? list.slice(0, 10).map((v, i) => `<div class="acct-row"><div class="name">${fmtDate(v.date)} ${esc(v.time.slice(0, 5))}${i === 0 ? "<small>the current version</small>" : ""}</div>
         ${i === 0 ? "" : `<button type="button" class="link-btn" data-restore="${esc(v.name)}">Restore</button>`}</div>`).join("")
       : `<p class="hint">No earlier versions yet.</p>`;
@@ -2357,7 +2916,7 @@ document.getElementById("versions-list").addEventListener("click", async e => {
   const b = e.target.closest("[data-restore]"); if (!b) return;
   if (!confirm("Put this earlier version of the app back? Your data stays as it is, and the current version is kept, so you can switch back.")) return;
   try {
-    const r = await fetch(HELPER + "/restore?name=" + encodeURIComponent(b.dataset.restore));
+    const r = await hfetch(HELPER + "/restore?name=" + encodeURIComponent(b.dataset.restore));
     if (!r.ok) throw new Error((await r.json()).error);
     location.reload();
   } catch (err) { toast("Couldn't restore that version: " + err.message); }
@@ -2367,10 +2926,31 @@ document.getElementById("versions-list").addEventListener("click", async e => {
 const fixedKey = bank => String(bank).toLowerCase().replace(/[^a-z]/g, "");
 document.getElementById("accounts").addEventListener("click", e => {
   const b = e.target.closest("[data-fixed]"); if (!b) return;
-  const f = document.getElementById("fixed-form"), a = bankAccounts().find(x => fixedKey(x.bank) === b.dataset.fixed);
+  const f = document.getElementById("fixed-form"), a = bankAccounts().find(x => (x.fromFiles ? x.id : fixedKey(x.bank)) === b.dataset.fixed);
   f.key.value = b.dataset.fixed; f.amount.value = a && a.balance != null ? num(a.balance) : "";
-  document.getElementById("dlg-fixed-title").textContent = `Update ${a ? a.bank : "balance"}`;
+  document.getElementById("dlg-fixed-title").textContent = `Update ${a ? (a.fromFiles ? accountName(a) : a.bank) : "balance"}`;
+  document.getElementById("fixed-card").hidden = !(a && a.type === "CARD");
   openSheet("dlg-fixed"); f.amount.focus(); f.amount.select();
+});
+// Removing an account set up from a bank's file (e.g. one made by mistake): its transactions go too, also from Excel
+document.getElementById("accounts").addEventListener("click", async e => {
+  const b = e.target.closest("[data-remove-acc]"); if (!b) return;
+  const id = b.dataset.removeAcc, i = bankAccounts().findIndex(a => a.id === id), a = bankAccounts()[i];
+  const n = TX.filter(t => t.acc === i).length;
+  if (DEMO) { toast("In the app, this removes the account and its transactions. It's switched off in the demo."); return; }
+  if (!a || !confirm(`Remove ${accountName(a)} and its ${num(n, 0)} transaction${n === 1 ? "" : "s"}, from the app and from Transactions.xlsx?\n\nA copy of Transactions.xlsx is kept in the backups folder first. You can import its files again later.`)) return;
+  b.disabled = true;
+  try {
+    const r = await postHelper("/remove-account", { id });
+    if (r.locked) { toast("Transactions.xlsx is open in Excel. Close it there, then click Remove again."); b.disabled = false; return; }
+    state.importProfiles = state.importProfiles.filter(p => p.accountId !== id);
+    const { [id]: _, ...rest } = state.fixedBalances; state.fixedBalances = rest;
+    await save();
+    location.reload();
+  } catch (err) {
+    toast(err instanceof HelperDown ? "The app's helper isn't running. Close Keel and open it again from its icon, then try again." : "Couldn't remove it: " + err.message);
+    b.disabled = false;
+  }
 });
 document.getElementById("fixed-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -2413,7 +2993,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-open-excel]"); if (!b || b.disabled) return;
   const label = b.textContent; b.disabled = true; b.textContent = "Opening…";
   try {
-    const r = await fetch(HELPER + "/open-excel"); if (!r.ok) throw new Error();
+    const r = await hfetch(HELPER + "/open-excel"); if (!r.ok) throw new Error();
     const j = await r.json();
     if (!j.front) toast("Excel is opening: if you don't see it, look for it in the taskbar.");
   } catch (err) { toast("Couldn't open Excel from here. Close Keel and open it again from its icon, or use the My transactions shortcut."); }
@@ -2429,8 +3009,7 @@ if (DEMO) {
     try { Object.keys(localStorage).filter(k => k.startsWith(STORE_KEY)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
   });
-  const PC_ONLY = { "[data-import]": "In the app, this opens a file picker to import a bank statement, like the Revolut credit card CSV.",
-    "[data-open-excel]": "In the app, this opens Transactions.xlsx in Excel, where you change categories." };
+  const PC_ONLY = { "[data-open-excel]": "In the app, this opens Transactions.xlsx in Excel, where you change categories." };
   document.addEventListener("click", e => {
     for (const sel in PC_ONLY) if (e.target.closest(sel)) { e.preventDefault(); e.stopImmediatePropagation(); toast(PC_ONLY[sel] + " It's switched off in the demo."); return; }
   }, true);
@@ -2452,9 +3031,13 @@ function dataHealth() {
     const left = a.validUntil ? (Date.parse(a.validUntil) - Date.now()) / DAY_MS : Infinity;
     if (left < 30) warn(`${a.bank} connection ${left < 0 ? "has ended" : "ends on " + fmtDate(a.validUntil)}`, `Renew it: Start menu › Reconnect ${a.bank === "Banco Santander" ? "Santander" : a.bank}.`);
   }
-  const card = accs.find(a => a.type === "CARD" && a.source === "statement");
-  if (card && card.balanceDate && daysAgo(card.balanceDate) > 35)
-    warn("The credit card statement is old", `Purchases are imported up to ${fmtDate(card.balanceDate)}. Import a newer statement with Import Statement… above.`);
+  // accounts that come from files: each one needs a newer file now and then (not the old ones you no longer use)
+  accs.forEach((a, i) => {
+    if (a.source !== "statement" || a.status) return;
+    const last = [a.typed ? "" : a.balanceDate || "", ...TX.filter(t => t.acc === i).map(t => t.booked)].sort().pop();
+    if (last && daysAgo(last) > 35)
+      warn(`${accountName(a)}: the last file is old`, `Its transactions are imported up to ${fmtDate(last)}. Download a newer file from the bank and add it with Import Statement… above.`);
+  });
   const checked = extraBalances().map(m => m.checkedAt).filter(Boolean).sort()[0];
   if (checked && daysAgo(checked) > 35) warn("Savings not checked for a while", `Last checked on ${fmtDate(checked)}. Copy the balances from the Revolut app with Update below.`);
   // an account rebuilt backwards from today's balance shouldn't go below zero
@@ -2501,7 +3084,7 @@ let statusTries = 0;
 async function pollStatus() {
   statusTries++;
   try {
-    const s = await (await fetch(HELPER + "/status")).json();
+    const s = await (await hfetch(HELPER + "/status")).json();
     if (s.prices > PAGE_START || s.bank > PAGE_START) {
       if (document.querySelector("dialog[open]")) { setTimeout(pollStatus, 3000); return; }   // don't lose what you're typing
       location.reload(); return;

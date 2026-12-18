@@ -12,6 +12,7 @@ A private, local-first personal finance app. Keel brings investments, bank accou
 - **Where your growth came from:** splits the change in net worth into what you saved from your pay, other money in, ETF gains and interest on savings. The four parts add up exactly.
 - **Investments:** positions, profit and yearly return (XIRR), plus a "What if I sell?" calculator using the Spanish savings-tax brackets and oldest-shares-first rule.
 - **Spending:** money in vs. out per month (click a month to see its categories), spending by category, and a searchable list of every transaction.
+- **Import from any bank:** CSV in any language or layout, Excel files old and new (.xlsx, .xls), OFX/QFX, QIF and CAMT.053. The first file from a bank is checked once in a set-up sheet; later files are read the same way. In the demo you can try it with your own bank's file: it's read in your browser and never uploaded.
 - **Data health:** checks that catch a missing transaction, an old statement, or trades that don't match the money sent to the broker.
 
 ## How it works

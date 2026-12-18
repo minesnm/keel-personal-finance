@@ -97,6 +97,52 @@
     return low;
   }
 
-  const Money = { parseNum, parseAmount, calcXirr, taxSlices, fifoLots, calibrateSavings, growthSplit, unmatchedTransfers, lowestBalance };
+  // Regular payments (subscriptions, rent, bills): the same shop or person paid at a steady rhythm, for steady amounts.
+  // tx: [{ d: "yyyy-mm-dd", a: amount (negative = paid), m: shop or person, cat }], today: "yyyy-mm-dd".
+  // Returns [{ merchant, cat, period, every (days), amount (latest), perYear, last, next, count, ended,
+  //   rise: { from, to, date } or null }], the biggest per year first.
+  const r2 = v => Math.round(v * 100) / 100;
+  const PERIODS = [["weekly", 7, 5, 9], ["monthly", 30.44, 25, 36], ["every 3 months", 91.3, 80, 102], ["yearly", 365.25, 335, 395]];
+  function recurring(tx, today) {
+    const day = d => Date.parse(String(d).slice(0, 10) + "T00:00:00Z") / 86400000;
+    const groups = new Map();
+    for (const t of tx) {
+      if (!(t.a < 0) || !t.m) continue;
+      const k = String(t.m).trim().toLowerCase();
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(t);
+    }
+    const out = [], now = day(today);
+    for (const list of groups.values()) {
+      list.sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
+      // several payments on the same day count as one, with their total
+      const pays = [];
+      for (const t of list) { const p = pays[pays.length - 1]; if (p && p.d === t.d) p.amt += -t.a; else pays.push({ d: t.d, amt: -t.a, cat: t.cat, m: t.m }); }
+      const recent = pays.slice(-13);   // about the last year of monthly payments
+      if (recent.length < 2) continue;
+      const gaps = [];
+      for (let i = 1; i < recent.length; i++) gaps.push(day(recent[i].d) - day(recent[i - 1].d));
+      const median = gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length / 2)];
+      const per = PERIODS.find(([, , lo, hi]) => median >= lo && median <= hi);
+      if (!per) continue;
+      const [period, every, lo, hi] = per;
+      if (recent.length < 3) continue;   // three payments at least (two a year apart can be chance)
+      if (gaps.filter(g => g >= lo && g <= hi).length < Math.ceil(gaps.length * 0.6)) continue;   // mostly at that rhythm
+      const amts = recent.map(p => p.amt).sort((a, b) => a - b), mid = amts[Math.floor(amts.length / 2)];
+      if (recent.filter(p => Math.abs(p.amt - mid) <= mid * 0.35).length < Math.ceil(recent.length * 0.75)) continue;   // steady amounts
+      const last = recent[recent.length - 1];
+      // a price rise: the current price, after at least two payments at a lower one
+      let rise = null, i = recent.length - 1;
+      while (i > 0 && Math.abs(recent[i - 1].amt - last.amt) < 0.01) i--;
+      if (i > 1 && last.amt > recent[i - 1].amt + 0.01 && Math.abs(recent[i - 2].amt - recent[i - 1].amt) < 0.01) rise = { from: r2(recent[i - 1].amt), to: r2(last.amt), date: recent[i].d };
+      const nextDay = day(last.d) + every;
+      out.push({ merchant: last.m, cat: last.cat, period, every: r2(every), amount: r2(last.amt), perYear: r2(last.amt * 365.25 / every),
+        last: last.d, next: new Date(nextDay * 86400000).toISOString().slice(0, 10), count: pays.length,
+        ended: now - day(last.d) > every * 1.6 + 7, rise });
+    }
+    return out.sort((a, b) => b.perYear - a.perYear);
+  }
+
+  const Money = { parseNum, parseAmount, calcXirr, taxSlices, fifoLots, calibrateSavings, growthSplit, unmatchedTransfers, lowestBalance, recurring };
   if (typeof module !== "undefined" && module.exports) module.exports = Money; else root.Money = Money;
 })(typeof window !== "undefined" ? window : globalThis);
