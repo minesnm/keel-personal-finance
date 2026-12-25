@@ -162,24 +162,19 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .line-key { width: 16px; height: 0; border-top: 2px solid; display: inline-block; }
 .sw { width: 12px; height: 12px; border-radius: 4px; flex: none; display: inline-block; }
 
-/* growth breakdown (a waterfall, one row per source) */
-.gw-sum { font-size: 15px; margin: 0 0 10px; }
-.gw-row { display: grid; grid-template-columns: minmax(170px, 260px) minmax(0, 1fr) minmax(100px, auto); gap: 6px 18px; align-items: center; padding: 11px 0; border-top: 1px solid var(--grid); }
-.gw-row:first-of-type { border-top: 0; }
-.gw-row.total { border-top: 1px solid var(--axis); }
-.gw-lbl { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
-.gw-lbl .sw { margin-top: 4px; }
-.gw-lbl small { display: block; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
-.gw-row.total .gw-lbl { font-weight: 650; }
-.gw-track { position: relative; height: 14px; }
-.gw-zero { position: absolute; top: -10px; bottom: -10px; width: 1px; background: var(--axis); }
-.gw-bar { position: absolute; top: 0; height: 14px; border-radius: 5px; min-width: 2px; }
-.gw-amt { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gw-amt small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; }
-@media (max-width: 600px) {
-  .gw-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .gw-track { grid-column: 1 / -1; grid-row: 2; }
-}
+/* period picker: the range buttons plus a whole-year menu */
+.period-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+select.year-pick { width: auto; margin: 0; min-height: 34px; padding: 4px 30px 4px 14px; font-size: 13px; font-weight: 500; color: var(--text-2); background-color: var(--seg); border: 0; border-radius: 999px; }
+select.year-pick.on { background-color: var(--elevated); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(70,45,20,0.14); }
+
+/* growth breakdown: one sentence, then one box per source */
+.gw-period { color: var(--text-2); font-size: 14px; padding-top: 4px; }
+.gw-sum { font-size: 17px; margin: 0 0 16px; line-height: 1.45; }
+.gw-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.gw-box { background: var(--sunk); border-radius: 14px; padding: 14px 16px; }
+.gw-box .k { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 7px; }
+.gw-box .v { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin: 2px 0 1px; }
+.gw-box .n { color: var(--muted); font-size: 13px; }
 
 /* allocation */
 .alloc-bar { display: flex; gap: 3px; height: 26px; margin: 4px 0 12px; }
@@ -290,6 +285,26 @@ label.check input { width: auto; min-height: 0; margin: 0; }
 .cat-amt small { color: var(--muted); font-size: 12.5px; margin-left: 6px; }
 .cat-detail { margin: 2px 0 10px 16px; padding: 2px 0 6px 12px; border-left: 2px solid var(--grid); }
 .cat-group { font-size: 13px; font-weight: 600; color: var(--muted); margin: 20px 10px 4px; }
+.cat-track { position: relative; }
+.cat-usual { position: absolute; top: -4px; width: 2px; height: 20px; margin-left: -1px; border-radius: 1px; background: var(--text-2); opacity: .55; }
+details.cat-more > summary { cursor: pointer; list-style: none; color: var(--accent); font-size: 14px; padding: 8px 10px; }
+details.cat-more > summary::-webkit-details-marker { display: none; }
+/* Spending: one month at a time */
+.month-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.month-nav h2 { margin: 0; min-width: 9.5em; text-align: center; }
+.icon-btn { width: 34px; padding: 0; font-size: 20px; line-height: 1; }
+.icon-btn:disabled { opacity: .35; cursor: default; filter: none; }
+.spend-head { font-size: 17px; line-height: 1.5; margin: 14px 0 4px; }
+.spend-head b { font-size: 22px; }
+.spend-warn { font-size: 14px; color: var(--text-2); background: var(--sunk); border-radius: 12px; padding: 8px 12px; margin: 6px 0 10px; }
+.spend-diff { color: var(--text-2); font-size: 14px; margin-bottom: 14px; }
+.spend-diff .link-btn { font-size: 14px; padding: 2px 2px; }
+#rec-details > summary { cursor: pointer; list-style: none; }
+#rec-details > summary::-webkit-details-marker { display: none; }
+#rec-details > summary .period-note { display: block; }
+#rec-details > summary .period-note::after { content: " · Show"; color: var(--accent); }
+#rec-details[open] > summary .period-note::after { content: " · Hide"; }
+#rec-details[open] > summary { margin-bottom: 10px; }
 
 /* transactions list */
 .tx-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -455,7 +470,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
             <div class="hero" id="hero-value"></div>
             <div id="hero-change"></div>
           </div>
-          <div class="ranges" id="nw-ranges" role="group" aria-label="Period"></div>
+          <div class="period-pick"><div class="ranges" id="nw-ranges" role="group" aria-label="Period"></div><select id="nw-year" class="year-pick" aria-label="A whole year"></select></div>
         </div>
         <div class="chart-wrap" style="margin-top:18px">
           <svg id="nw-chart" viewBox="0 0 1000 240" role="img" aria-label="Net worth over time"></svg>
@@ -465,11 +480,11 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
       </div>
       <section class="card" aria-labelledby="h-growth">
         <div class="chart-head">
-          <div><div class="card-title"><h2 id="h-growth">Where your growth came from</h2><button type="button" class="info" data-help="growth" aria-label="How this is worked out">i</button></div><div class="period-note" id="growth-note"></div></div>
+          <div class="card-title"><h2 id="h-growth">Where your growth came from</h2><button type="button" class="info" data-help="growth" aria-label="How this is worked out">i</button></div>
+          <div class="gw-period" id="growth-note"></div>
         </div>
         <div id="growth"></div>
       </section>
-      <div class="tiles" id="ov-tiles"></div>
     </section>
 
     <!-- Investments -->
@@ -533,11 +548,25 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
 
     <!-- Spending -->
     <section class="page" id="page-spending" aria-labelledby="h-spend" hidden>
-      <header class="page-head"><div><h1 id="h-spend">Spending</h1><div class="lede-line">What comes in, what goes out, and where it goes.</div></div></header>
+      <header class="page-head"><div><h1 id="h-spend">Spending</h1><div class="lede-line">How a month or a year compares, and where the money went.</div></div></header>
+      <section class="card" id="spend-card">
+        <div class="month-nav">
+          <button type="button" class="icon-btn" id="sm-prev" aria-label="Previous month">‹</button>
+          <h2 id="sm-label" aria-live="polite"></h2>
+          <button type="button" class="icon-btn" id="sm-next" aria-label="Next month">›</button>
+          <button type="button" class="link-btn" id="sm-now" hidden>Back to last month</button>
+          <div class="ranges" id="sm-view" role="group" aria-label="Show a month or a year" style="margin-left:auto"><button type="button" data-view="month" aria-pressed="true">Month</button><button type="button" data-view="year" aria-pressed="false">Year</button></div>
+          <button type="button" class="info" data-help="spending" aria-label="How this is worked out">i</button>
+        </div>
+        <p class="spend-head" id="spend-head"></p>
+        <p class="spend-warn" id="spend-warn" hidden></p>
+        <div class="spend-diff" id="spend-diff"></div>
+        <div id="cats"></div>
+        <p class="hint" id="cats-hint">The small line on each bar is a usual month. Click a category to see it month by month.</p>
+      </section>
       <section class="card">
         <div class="chart-head">
-          <div><div class="card-title"><h2>Money in vs. out</h2><button type="button" class="info" data-help="spending" aria-label="What's counted">i</button></div><div class="period-note" id="flow-note"></div></div>
-          <div class="ranges" id="flow-ranges" role="group" aria-label="Period"></div>
+          <div><div class="card-title"><h2>Money in vs. out</h2></div><div class="period-note" id="flow-note"></div></div>
         </div>
         <div class="chart-wrap">
           <svg id="flow-chart" viewBox="0 0 1000 300" role="img" aria-label="Money in and money out per month"></svg>
@@ -546,23 +575,16 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <div class="chart-legend">
           <span><i class="sw" style="background:var(--s1)"></i>Money in</span>
           <span><i class="sw" style="background:var(--s2)"></i>Money out (spending)</span>
-          <span style="margin-left:auto;color:var(--muted)">Click a month to see its categories</span>
+          <span style="margin-left:auto;color:var(--muted)">Click a month to look at it above</span>
           <button type="button" class="link-btn" id="flow-table-btn" aria-expanded="false" aria-controls="flow-table">Show as table</button>
         </div>
         <div class="flow-table" id="flow-table" hidden></div>
       </section>
-      <section class="card">
-        <div class="chart-head">
-          <div><div class="card-title"><h2>Spending by category</h2><button type="button" class="info" data-help="categories" aria-label="How categories work">i</button></div><div class="period-note" id="cat-note"></div></div>
-          <div class="ranges" id="cat-ranges" role="group" aria-label="Period"></div>
-        </div>
-        <div id="cats"></div>
-        <p class="hint">Click a category to see it month by month.</p>
-      </section>
       <section class="card" id="recurring-card">
-        <div class="card-title"><h2>Regular payments</h2><button type="button" class="info" data-help="regular" aria-label="How regular payments are found">i</button></div>
-        <div class="period-note" id="rec-note"></div>
-        <div id="recurring"></div>
+        <details id="rec-details">
+          <summary><span class="card-title"><h2>Regular payments</h2><button type="button" class="info" data-help="regular" aria-label="How regular payments are found">i</button></span><span class="period-note" id="rec-note"></span></summary>
+          <div id="recurring"></div>
+        </details>
       </section>
     </section>
 
@@ -653,14 +675,13 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
 
       <section class="card help-sec" id="help-growth" data-tone="blue">
         <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="5" rx="1"/><rect x="16" y="4" width="3" height="5" rx="1"/></svg></span>Where your growth came from</h2>
-        <p>This splits the change in your net worth into four parts that add up exactly. It follows the period you pick on the net worth chart.</p>
+        <p>This splits the change in your net worth into parts that add up exactly, and says in one sentence what did most of it. It follows the period you pick on the net worth chart: a range like 6M or 1Y, or a whole year from the <b>Year…</b> menu (the current year is "so far").</p>
         <ul>
-          <li><b>Saved from your pay:</b> what was left of your pay after spending, wherever it went: bank, savings or DEGIRO.</li>
-          <li><b>Other money in:</b> everything filed as <b>Gifts received</b>, plus any other single transfer of 2.000 € or more from someone else that isn't filed as Income or as spending. To count one as pay instead, set its category to <b>Income</b> in Excel.</li>
-          <li><b>ETF gains:</b> how much your funds' value changed, minus the money you put into them.</li>
-          <li><b>Interest on savings:</b> how much your Flexible Cash Funds grew beyond the money you moved in and out, including currency moves on the USD and GBP funds. The total is exact; how it's spread over time is estimated at one steady rate<span id="growth-rate"></span>.</li>
+          <li><b>You saved:</b> what was left of your pay after spending, wherever it went: bank, savings or DEGIRO.</li>
+          <li><b>Money from others:</b> only shown when there is some. Everything filed as <b>Gifts received</b>, plus any other single transfer of 2.000 € or more from someone else that isn't filed as Income or as spending. To count one as pay instead, set its category to <b>Income</b> in Excel.</li>
+          <li><b>Your investments:</b> how much your funds' value changed, minus the money you put into them. So buying more doesn't count as growth; only the change in price does.</li>
+          <li><b>Savings interest:</b> how much your Flexible Cash Funds grew beyond the money you moved in and out, including currency moves on the USD and GBP funds. The total is exact; how it's spread over time is estimated at one steady rate<span id="growth-rate"></span>.</li>
         </ul>
-        <p>The <b>Saved per month</b> tile on Overview is the same "saved from your pay" figure for the past 12 months, divided by 12.</p>
       </section>
 
       <section class="card help-sec" id="help-investments" data-tone="green">
@@ -702,14 +723,21 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
           <li><b>Money in:</b> counts as money in, like Income or Gifts received.</li>
           <li><b>Not counted:</b> moves between your own accounts, savings, cards and DEGIRO (Transfers, Investments).</li>
         </ul>
-        <p><b>Click a month</b> on "Money in vs. out" to see that month's categories below. Click it again, or the month's ✕, to go back.</p>
+        <p>The page shows <b>one month at a time</b>, starting with the last full month, because credit card statements only arrive once a month is over. Use the ‹ › arrows, or click a month on "Money in vs. out", to look at another (› also goes to this month so far).</p>
+        <ul>
+          <li><b>Not complete yet</b> appears when a credit card you import from statement files isn't in up to the month's end. Import its next statement and the note goes away.</li>
+          <li><b>A usual month</b> is the average of the last 12 full months. For the month in progress, the app compares with what you usually spend <i>by this day</i>, so early in the month doesn't look cheap just because rent or bills haven't gone out yet.</li>
+          <li><b>More / less than usual</b> names the categories furthest from their usual amount.</li>
+          <li><b>Year</b> (the switch at the top) shows a whole year instead, compared with the year before: the total, about how much a month, and which categories changed most. For this year so far, it compares with the same dates last year, so a part of a year isn't measured against a whole one. Click a month on "Money in vs. out" to go to that month.</li>
+          <li>On each category's bar, the <b>small line</b> marks its usual amount. Small categories fold under <b>Smaller categories</b>.</li>
+        </ul>
         <p><b>Click a category</b> to see it month by month: how the chosen month compares with a usual one (the average of the last 12 full months), which shops or people made the difference, its subcategories and its transactions. Click any month on its chart to look at that month instead.</p>
         <p>A category you type that isn't on the Categories sheet counts as spending, and the Transactions page shows a note until you add it there.</p>
       </section>
 
       <section class="card help-sec" id="help-regular" data-tone="peach">
         <h2><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><polyline points="20 4 20 9 15 9"/></svg></span>Regular payments</h2>
-        <p>At the bottom of the Spending page, the app lists what you pay at a steady rhythm (every week, month, 3 months or year) for a steady amount: subscriptions, rent, bills, the gym. It finds them by itself in your transactions; nothing needs setting up.</p>
+        <p>At the bottom of the Spending page (click <b>Regular payments</b> to open the list), the app lists what you pay at a steady rhythm (every week, month, 3 months or year) for a steady amount: subscriptions, rent, bills, the gym. It finds them by itself in your transactions; nothing needs setting up.</p>
         <ul>
           <li><b>A year</b> is what each one costs over twelve months at its latest price, and the total at the top is all of them together.</li>
           <li><b>Up from…</b> in red means the price went up, and when.</li>
@@ -734,7 +762,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <p><b>Credit card bills:</b> when a credit card's own purchases are in the app (from its statements), its monthly bill counts as a move between your accounts, not as spending, so nothing counts twice. Sort the card's purchases instead.</p>
         <h3>Shared bills</h3>
         <p>Money between you and friends (bill splits, paybacks, settle-ups) goes in <b>People</b>, in both directions. It counts as spending: what you send adds to it, and what friends send you takes away from it, so your spending shows only your share. If you prefer, give a payback the bill's own category instead (e.g. Food &amp; Drinks).</p>
-        <p>Real gifts and bigger sums from family go in <b>Gifts received</b>: they count as money in and show as "Other money in" in the growth breakdown, not as less spending. The app guesses it for transfers from people of 500 € or more; change any of them in Excel.</p>
+        <p>Real gifts and bigger sums from family go in <b>Gifts received</b>: they count as money in and show as "Money from others" in the growth breakdown, not as less spending. The app guesses it for transfers from people of 500 € or more; change any of them in Excel.</p>
         <h3>New categories</h3>
         <p>Add a row on the <b>Categories</b> sheet: the name in the first column, and in "Counts as" choose Spending, Money in or Not counted. It appears in the Category list right away.</p>
         <h3>Things to avoid</h3>
@@ -820,7 +848,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
           <li><b>Transactions.xlsx</b>: all transactions and your categories. Yours to edit.</li>
           <li><b>data › portfolio.json</b>: your trades, DEGIRO cash, funds, the balances you typed and your settings. Saved by the app every time you change something.</li>
           <li><b>data › history</b>: the last 50 earlier copies of portfolio.json, made automatically before each change.</li>
-          <li><b>backups</b>: the last 30 copies of Transactions.xlsx, made automatically just before the app changes it.</li>
+          <li><b>backups</b>: the last 10 copies of Transactions.xlsx, made automatically just before the app changes it. Older ones are in the weekly OneDrive backup.</li>
           <li><b>versions</b>: earlier versions of the app itself, kept each time it changes (see below).</li>
           <li><b>bank-store.json, bank.js, prices.js</b>: data the app downloads. They're rebuilt by themselves; don't edit them.</li>
           <li><b>imports</b>: an example of your own sheet. <b>tests</b>: checks for the app's maths (for whoever maintains it).</li>
@@ -832,7 +860,8 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
           <li><b>The app itself</b> (after an update you don't like): open <b>Settings</b> and click <b>Restore</b> next to an earlier version. Your data isn't touched, and you can switch back the same way.</li>
         </ul>
         <h3>A backup outside this computer</h3>
-        <p>Now and then, copy the whole <b>Keel</b> folder to a USB stick or cloud drive. To restore, put it back in Documents. The bank connections need renewing on a new computer.</p>
+        <p>Turn on <b>Settings › Backup to OneDrive</b>. Once a week, when you open the app, it puts an encrypted copy of the whole folder (your data, Excel and the app) in <b>OneDrive › Keel backups</b> and keeps the last 8. Each backup is opened again with your password and checked before it's kept. Without the password, a backup is just noise, so keep a copy of it somewhere safe. Keep OneDrive's "back up my Documents" switched off: the live folder shouldn't sync while the app writes to it.</p>
+        <p><b>To restore</b> (on this computer or a new one): open <b>OneDrive › Keel backups</b>, right-click <b>restore-backup.ps1</b> and choose <b>Run with PowerShell</b>. Pick a backup and type the password. It goes into Documents › Keel, or into a new folder next to it if that already exists. Nothing is overwritten. On a new computer it also puts a Keel shortcut on the Desktop; the bank connections need renewing once.</p>
       </section>
 
       <section class="card help-sec" id="help-health" data-tone="teal">
@@ -854,7 +883,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
         <ul>
           <li><b>Your first name</b>, for the greeting.</li>
           <li><b>The DEGIRO fee per sale</b> used by "What if I sell?".</li>
-          <li><b>Where "Other money in" starts</b>: transfers from other people of at least this amount show separately in the growth breakdown, even if they aren't filed as Gifts received.</li>
+          <li><b>Where "Money from others" starts</b>: transfers from other people of at least this amount show separately in the growth breakdown, even if they aren't filed as Gifts received.</li>
           <li><b>The Spanish savings tax rates.</b> Check them each January: search "tipos base del ahorro" plus the year, and update the year, limits and rates if they changed.</li>
         </ul>
         <p>Settings also lists <b>earlier versions of the app</b>, so an update can be undone (see Files &amp; backups).</p>
@@ -1014,7 +1043,7 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
     <label>DEGIRO fee per sale (€)<input name="sellFee" inputmode="decimal"></label>
     <label class="full">Your name, as banks write it<input name="ownNames" autocomplete="off" placeholder="Alex Romero, A Romero Diaz">
       <span class="hint" style="display:block;margin-top:4px">Separate the ways with commas. Money to or from these names is a move between your own accounts (Transfers), not spending. Used for new transactions from the next refresh.</span></label>
-    <label class="full">"Other money in" starts at (€)<input name="otherMoneyMin" inputmode="decimal"></label>
+    <label class="full">"Money from others" starts at (€)<input name="otherMoneyMin" inputmode="decimal"></label>
     <div class="full"><span class="lbl">Spanish savings tax: rates for the year</span>
       <input name="taxYear" inputmode="numeric" style="width:120px">
       <table class="subtable" style="margin-top:8px"><thead><tr><th>Gains up to (€)</th><th>Rate (%)</th></tr></thead><tbody id="tax-rows"></tbody></table>
@@ -1026,7 +1055,10 @@ details.health-notes > summary::-webkit-details-marker { display: none; }
   <p class="hint" style="margin:0 0 8px">Your trades, cash, funds, typed balances and settings are saved in data › portfolio.json, with automatic earlier copies in data › history.</p>
   <div class="toolbar" style="flex-wrap:wrap"><button type="button" id="btn-export">Download a Backup</button><button type="button" id="btn-import">Restore from a Backup…</button></div>
   <div class="msg" id="backup-msg" role="status" style="margin-top:6px"></div>
-  <h3 style="font-size:15px;margin:22px 0 4px">Bank files</h3>
+  <h3 style="font-size:15px;margin:22px 0 4px">Backup to OneDrive</h3>
+  <p class="hint" style="margin:0 0 8px">Once a week, when you open the app, an encrypted copy of everything (your data, Excel and the app) goes to <b>OneDrive › Keel backups</b>. The last 8 are kept. Only your backup password opens them, so OneDrive and Microsoft see nothing. <a class="link-btn" href="#" data-help="files" data-close>How to restore</a></p>
+  <div id="cloud-backup"></div>
+  <div class="msg" id="cloud-msg" role="status" style="margin-top:6px"></div>
   <p class="hint" style="margin:0 0 8px">How the app reads each bank's file when you import it. Forget one if it's read wrongly: the next file like it is set up again.</p>
   <div id="profiles-list"></div>
   <h3 style="font-size:15px;margin:22px 0 4px">Earlier versions of the app</h3>
@@ -1697,8 +1729,12 @@ function netWorthSeries() {
   const bankNow = bankAccounts().reduce((s, a) => s + (a.balance != null ? (toEur(a.balance, a.currency) ?? 0) : 0), 0);
   const tx = TX.slice().sort((p, q) => p.booked.localeCompare(q.booked));
   const total = tx.reduce((s, t) => s + t.a, 0);
+  // the series runs up to today: on days without fund prices (weekends, holidays) the funds keep their last price,
+  // so money that arrives today is in the chart and the growth breakdown, as it is in the net worth at the top
+  const today = new Date().toLocaleDateString("sv-SE"), lastP = inv[inv.length - 1];
+  const days = lastP && lastP.date < today ? inv.concat([{ ...lastP, date: today, t: Date.parse(today) }]) : inv;
   let i = 0, cum = 0;
-  return inv.map(p => {
+  return days.map(p => {
     while (i < tx.length && tx[i].booked <= p.date) cum += tx[i++].a;
     const invest = p.value + state.cash, bank = bankNow - (total - cum), s = sav.at(p.date);
     return { t: p.t, date: p.date, invest, bank, savings: s.balance, total: invest + bank + s.balance,
@@ -1740,42 +1776,44 @@ function timeTicks(t0, t1) {
 const kEur = v => v === 0 ? "0" : Math.abs(v) >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + "k €" : num(v, 0) + " €";
 
 function renderOverview(c) {
-  const nw = netWorth(c);
-  const totals = monthTotals(), keys = lastMonths(13), cur = keys[keys.length - 1];
-  const full = keys.slice(0, -1).map(k => totals.get(k) || { in: 0, out: 0 });
-  const avgOut = full.reduce((s, x) => s + x.out, 0) / full.length, avgSaved = full.reduce((s, x) => s + x.in - x.out, 0) / full.length;
-  const thisOut = (totals.get(cur) || { out: 0 }).out;
-  const pd = priceDate(), today = new Date().toLocaleDateString("sv-SE"), hasBank = TX.length > 0;
-  // saved from pay over the past 12 months, from balances (same as the growth breakdown)
-  const series = netWorthSeries(), last = series[series.length - 1];
-  const yrStart = last && series.find(p => p.t >= rangeStart("1Y", last.t));
-  const yr = yrStart && yrStart !== last ? growthParts(yrStart, last) : null;
-  const ICONS = {
-    green: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
-    teal: '<path d="M3 9.5 12 4l9 5.5"/><line x1="5.5" y1="10" x2="5.5" y2="17"/><line x1="12" y1="10" x2="12" y2="17"/><line x1="18.5" y1="10" x2="18.5" y2="17"/><line x1="3" y1="20" x2="21" y2="20"/>',
-    peach: '<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
-    blue: '<path d="M12 4v16"/><path d="M16 8.5c0-1.9-1.8-3-4-3s-4 1.1-4 3 1.8 2.6 4 3 4 1.1 4 3-1.8 3-4 3-4-1.1-4-3"/>'
-  };
-  const tiles = [
-    ["spending", "peach", "Spent this month", hasBank ? eur0.format(thisOut) : "—", hasBank ? `Usually about ${eur0.format(avgOut)}` : "Connect a bank to see this"],
-    yr ? ["growth", "blue", "Saved per month", `<span class="${cls(yr.pay)}">${eur0.format(yr.pay / yr.months)}</span>`, "From your pay, past year"]
-      : ["spending", "blue", "Saved per month", hasBank ? `<span class="${cls(avgSaved)}">${eur0.format(avgSaved)}</span>` : "—", "Average of the last 12 months"]
-  ];
-  document.getElementById("ov-tiles").innerHTML = tiles.map(([g, tone, l, v, n]) =>
-    `<button type="button" class="tile" data-goto="${g}" data-tone="${tone}"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[tone]}</svg></span><span><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></span></button>`).join("");
-  renderNetWorthChart(nw, series);
+  renderNetWorthChart(netWorth(c));
+}
+
+// The net worth chart's periods: the range buttons, or a whole year ("Y2025"; the current year is "so far")
+const NW_RANGES = RANGES.filter(([k]) => k !== "YTD");
+const thisYear = () => new Date().getFullYear();
+function periodPoints(all, key) {
+  if (/^Y\d{4}$/.test(key)) {
+    const yr = +key.slice(1), start = Date.UTC(yr, 0, 1), end = Date.UTC(yr, 11, 31);
+    // from the last day of the year before (so the year's first day counts) to its last day
+    const before = all.filter(p => p.t < start), inYear = all.filter(p => p.t >= start && p.t <= end);
+    return (before.length ? [before[before.length - 1]] : []).concat(inYear);
+  }
+  const endT = all[all.length - 1].t;
+  return all.filter(p => p.t >= Math.max(all[0].t, rangeStart(key, endT)));
+}
+function periodWords(key, a) {
+  if (/^Y\d{4}$/.test(key)) return +key.slice(1) === thisYear() ? { head: `${key.slice(1)} so far`, since: "this year so far" } : { head: key.slice(1), since: `in ${key.slice(1)}` };
+  return { head: RANGE_WORDS[key] || `Since ${fmtDate(a.date)}`, since: { "1M": "in the past month", "6M": "in 6 months", "1Y": "in 12 months", "3Y": "in 3 years" }[key] || `since ${fmtDate(a.date)}` };
 }
 
 function renderNetWorthChart(nw, all = netWorthSeries()) {
-  document.getElementById("nw-ranges").innerHTML = RANGES.map(([k, l]) => `<button type="button" data-nw="${k}" aria-pressed="${k === nwRange}">${l}</button>`).join("");
+  if (nwRange === "YTD") nwRange = "Y" + thisYear();
+  const years = [...new Set(all.map(p => new Date(p.t).getUTCFullYear()))];
+  if (/^Y\d{4}$/.test(nwRange) && !years.includes(+nwRange.slice(1))) nwRange = "ALL";
+  document.getElementById("nw-ranges").innerHTML = NW_RANGES.map(([k, l]) => `<button type="button" data-nw="${k}" aria-pressed="${k === nwRange}">${l}</button>`).join("");
+  const yearSel = document.getElementById("nw-year"), isYear = /^Y\d{4}$/.test(nwRange);
+  yearSel.innerHTML = `<option value="">Year…</option>` + years.slice().reverse().map(y => `<option value="Y${y}">${y === thisYear() ? `${y} so far` : y}</option>`).join("");
+  yearSel.value = isYear ? nwRange : "";
+  yearSel.classList.toggle("on", isYear);
+  yearSel.hidden = years.length < 1;
   const svg = document.getElementById("nw-chart"), note = document.getElementById("hero-change"), tip = document.getElementById("nw-tip");
   if (all.length < 2) { svg.innerHTML = ""; note.innerHTML = `<span class="hint">The history appears once live prices are loaded.</span>`; renderGrowth(null); return; }
-  const endT = all[all.length - 1].t, startT = Math.max(all[0].t, rangeStart(nwRange, endT));
-  let pts = all.filter(p => p.t >= startT);
+  let pts = periodPoints(all, nwRange);
   if (pts.length < 2) pts = all.slice(-2);
   const a = pts[0], b = pts[pts.length - 1], ch = b.total - a.total;
   renderGrowth(a, b);
-  const since = { "1M": "in the past month", "6M": "in 6 months", "YTD": "this year", "1Y": "in 12 months", "3Y": "in 3 years" }[nwRange] || `since ${fmtDate(a.date)}`;
+  const since = periodWords(nwRange, a).since;
   note.innerHTML = `<span class="hero-change${ch < 0 ? " neg" : ""}">${ch < 0 ? "▼" : "▲"} ${signed0(ch)} <span>${since}</span></span>`;
   const W = 1000, H = 240, m = { t: 10, r: 12, b: 26, l: 56 };
   const t0 = a.t, t1 = b.t;
@@ -1822,51 +1860,47 @@ function renderGrowth(a, b) {
   if (!a) { el.innerHTML = ""; note.textContent = "Appears once live prices are loaded."; return; }
   const g = growthParts(a, b), rate = savingsHistory().rate;
   document.getElementById("growth-rate").textContent = rate == null ? "" : ` (about ${num(rate * 100, 1)}% a year since your first move into savings)`;
-  note.innerHTML = `${RANGE_WORDS[nwRange] ? `${RANGE_WORDS[nwRange]}, since ${fmtDate(a.date)}` : `Since ${fmtDate(a.date)}`}: net worth <b class="${cls(g.change)}">${signed0(g.change)}</b>`;
+  const words = periodWords(nwRange, a);
+  note.textContent = /^Y\d{4}$/.test(nwRange) || !RANGE_WORDS[nwRange] ? words.head : `${words.head} · since ${fmtDate(a.date)}`;
 
   const senders = {};
   g.others.forEach(t => { senders[t.m] = (senders[t.m] || 0) + t.a; });
   const from = Object.entries(senders).sort((x, y) => y[1] - x[1]).map(([n]) => n);
+  const e0 = v => eur0.format(Math.abs(v));
   const parts = [
-    { key: "pay", name: "Saved from your pay", v: g.pay,
-      sub: g.months >= 1.5 ? (g.pay >= 0 ? `About ${eur0.format(g.pay / g.months)} a month` : "You spent more than came in") : "What was left after spending" },
-    { key: "other", name: "Other money in", v: g.other,
+    { key: "pay", name: "You saved", v: g.pay,
+      sub: g.pay < 0 ? "You spent more than came in" : g.months >= 1.5 ? `About ${eur0.format(g.pay / g.months)} a month` : "What was left of your pay after spending" },
+    { key: "other", name: "Money from others", v: g.other,
       sub: `From ${from.slice(0, 2).map(esc).join(" and ")}${from.length > 2 ? ` and ${from.length - 2} more` : ""}`, hide: !g.others.length },
-    { key: "etf", name: "ETF gains", v: g.etf,
-      sub: Math.abs(g.putIn) < 1 ? "Change in what your funds are worth"
-        : `You put in ${eur0.format(g.putIn)}; their value went ${g.funds >= 0 ? "up" : "down"} ${eur0.format(Math.abs(g.funds))}` },
-    { key: "int", name: "Interest on savings", v: g.interest, sub: "Flexible Cash Funds, estimated" }
+    { key: "etf", name: "Your investments", v: g.etf,
+      sub: Math.abs(g.etf) < 1 ? "No change in value" : `Worth ${e0(g.etf)} ${g.etf > 0 ? "more" : "less"} than you paid` },
+    { key: "int", name: "Savings interest", v: g.interest, sub: "Flexible Cash Funds, estimated", hide: !a.savings && !b.savings && Math.abs(g.interest) < 1 }
   ].filter(p => !p.hide);
 
-  // floating bars: each part starts where the previous one ended
-  let run = 0;
-  parts.forEach(p => { p.from = run; run += p.v; p.to = run; });
-  const lo = Math.min(0, ...parts.map(p => Math.min(p.from, p.to))), hi = Math.max(0, g.change, ...parts.map(p => Math.max(p.from, p.to)));
-  const x = v => (v - lo) / Math.max(1, hi - lo) * 100;
-  const allUp = g.change > 0 && parts.every(p => p.v >= 0);
-  const bar = (from, to, color) => `<div class="gw-zero" style="left:${x(0)}%"></div>
-    <div class="gw-bar" style="left:${x(Math.min(from, to))}%;width:${x(Math.max(from, to)) - x(Math.min(from, to))}%;background:var(${color})"></div>`;
-  const row = (extra, color, name, sub, from, to, amount, small) => `<div class="gw-row${extra}">
-      <div class="gw-lbl">${color ? `<i class="sw" style="background:var(${color})"></i>` : `<i class="sw" style="visibility:hidden"></i>`}<div>${name}${sub ? `<small>${sub}</small>` : ""}</div></div>
-      <div class="gw-track" aria-hidden="true">${bar(from, to, color || "--neutral")}</div>
-      <div class="gw-amt">${amount}${small ? `<small>${small}</small>` : ""}</div></div>`;
+  // one plain sentence: what happened, and what did most of it
+  const saved = g.pay + g.other, made = g.etf + g.interest, ch = g.change;
+  const grew = ch >= 0 ? `Your net worth grew <b>${e0(ch)}</b>.` : `Your net worth went down <b>${e0(ch)}</b>.`;
+  let why;
+  if (ch >= 0 && saved >= 0 && made >= 0) why = made > saved * 2 ? "Most of it came from your money growing." : made < ch * 0.2 ? "Almost all of it is money you saved." : saved > made ? "Most of it is money you saved; the rest came from your money growing." : "Most of it came from your money growing; the rest is money you saved.";
+  else if (ch >= 0 && made < 0) why = `Your investments lost <b>${e0(made)}</b>, but your saving more than covered it.`;
+  else if (ch >= 0) why = "Your money grew more than you spent beyond your pay.";
+  else if (made < 0 && saved >= 0) why = `Your investments lost <b>${e0(made)}</b>, more than the <b>${e0(saved)}</b> you saved.`;
+  else if (made < 0) why = "Your investments lost value and you spent more than came in.";
+  else why = `You spent <b>${e0(saved)}</b> more than came in.`;
 
-  const added = g.pay + g.other, made = g.etf + g.interest;
-  const sum = made >= 0 && added >= 0
-    ? `You added <b>${eur0.format(added)}</b> and your money made <b>${eur0.format(made)}</b>${g.change > 0 ? ` (${num(made / g.change * 100, 0)}% of the growth)` : ""}.`
-    : g.etf < 0 ? `Your funds lost <b>${eur0.format(-g.etf)}</b> in value${added > 0 ? (g.change < 0 ? `, more than the <b>${eur0.format(added)}</b> you added` : `, but you added <b>${eur0.format(added)}</b>`) : ""}.`
-    : added < 0 ? `Your money made <b>${eur0.format(made)}</b>, but <b>${eur0.format(-added)}</b> more went out than came in.`
-    : `You added <b>${eur0.format(added)}</b>; your money made <b>${signed0(made)}</b>.`;
-  el.innerHTML = `<p class="gw-sum">${sum}</p>` +
-    parts.map(p => row("", `--g-${p.key}`, p.name, p.sub, p.from, p.to, signed0(p.v), allUp ? `${num(p.v / g.change * 100, 0)}%` : "")).join("") +
-    row(" total", null, "Change in net worth", "", 0, g.change, `<span class="${cls(g.change)}">${signed0(g.change)}</span>`, "");
+  el.innerHTML = `<p class="gw-sum">${grew} ${why}</p><div class="gw-boxes">` +
+    parts.map(p => `<div class="gw-box"><div class="k"><i class="sw" style="background:var(--g-${p.key})"></i>${p.name}</div><div class="v ${Math.abs(p.v) < 1 ? "" : cls(p.v)}">${signed0(p.v)}</div><div class="n">${p.sub}</div></div>`).join("") +
+    `</div>`;
 }
 
-document.getElementById("nw-ranges").addEventListener("click", e => {
-  const bt = e.target.closest("button[data-nw]"); if (!bt) return;
-  nwRange = bt.dataset.nw; try { localStorage.setItem(STORE_KEY + "-nw", nwRange); } catch (err) {}
+function setNwRange(k) {
+  nwRange = k; try { localStorage.setItem(STORE_KEY + "-nw", nwRange); } catch (err) {}
   renderNetWorthChart(netWorth(compute()));
+}
+document.getElementById("nw-ranges").addEventListener("click", e => {
+  const bt = e.target.closest("button[data-nw]"); if (bt) setNwRange(bt.dataset.nw);
 });
+document.getElementById("nw-year").addEventListener("change", e => { if (e.target.value) setNwRange(e.target.value); });
 
 // ---- Pages (sidebar) ----
 const PAGES = ["overview", "investments", "spending", "transactions", "accounts", "help"];
@@ -1879,8 +1913,9 @@ function showInvTab(t) {
   document.querySelectorAll("#inv-tabs [data-inv]").forEach(b => { const on = b.dataset.inv === t; b.setAttribute("aria-selected", on); b.setAttribute("aria-pressed", on); });
 }
 document.getElementById("inv-tabs").addEventListener("click", e => { const b = e.target.closest("[data-inv]"); if (b) showInvTab(b.dataset.inv); });
-let page = "overview", flowRange = 12, catRange = "3M";
-try { page = localStorage.getItem(STORE_KEY + "-page") || "overview"; flowRange = +localStorage.getItem(STORE_KEY + "-flow") || 12; catRange = localStorage.getItem(STORE_KEY + "-cat") || "3M"; } catch (e) {}
+let page = "overview", spendMonth = lastMonths(2)[0];   // the month the Spending page shows: opens on the last full month (card statements arrive after it ends)
+let spendView = "month", spendYear = +spendMonth.slice(0, 4);   // or a whole year, compared with the year before
+try { page = localStorage.getItem(STORE_KEY + "-page") || "overview"; } catch (e) {}
 if (page === "tax") { page = "investments"; invTab = "sell"; }
 if (!PAGES.includes(page)) page = "overview";
 function showPage(p, scroll = true) {
@@ -1914,7 +1949,11 @@ document.addEventListener("click", e => {
 // is set up once (which column is what, and which account); later files with the same columns are read the same way.
 let importing = false, importAdded = 0;
 const ping = () => hfetch(HELPER + "/ping").catch(() => {});
-if (!DEMO) { ping(); setInterval(ping, 5 * 60000); }   // keeps the helper running while the app is open
+if (!DEMO) {   // keeps the helper running while the app is open (also right after the window was in the background or the PC slept)
+  ping(); setInterval(ping, 5 * 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
+  addEventListener("focus", ping);
+}
 const ACCOUNT_TYPES = { CACC: "Current account", SVGS: "Savings account", CARD: "Credit card", LOAN: "Loan" };
 const accountName = a => `${a.bank} · ${a.custom ? a.name : ACCOUNT_TYPES[a.type] || a.name}`;
 // accounts a file can go into: the ones that come from files, not the connected ones (those would get everything twice)
@@ -2223,7 +2262,7 @@ function renderRecurring() {
   card.hidden = !all.length;
   if (!all.length) return;
   const perYear = active.reduce((s, r) => s + r.perYear, 0), rises = active.filter(r => r.rise);
-  document.getElementById("rec-note").innerHTML = `${num(active.length, 0)} regular payment${active.length === 1 ? "" : "s"} · about ${eur0.format(perYear / 12)} a month (${eur0.format(perYear)} a year)` +
+  document.getElementById("rec-note").innerHTML = `${num(active.length, 0)} regular payment${active.length === 1 ? "" : "s"} · about ${eur0.format(perYear / 12)} a month` +
     (rises.length ? ` · <span class="down">${num(rises.length, 0)} went up</span>` : "");
   const when = r => ({ weekly: "every week", monthly: "every month", "every 3 months": "every 3 months", yearly: "every year" })[r.period];
   const row = r => `<tr><td class="who"><button type="button" class="tx-name" data-rec="${esc(r.merchant)}">${esc(r.merchant)}</button><span class="sub">${esc(r.cat)}${
@@ -2325,16 +2364,22 @@ function lastMonths(n) {
 }
 
 function renderFlow() {
-  document.getElementById("flow-ranges").innerHTML = [[12, "12 months"], [24, "24 months"]].map(([k, l]) =>
-    `<button type="button" data-flow="${k}" aria-pressed="${k === flowRange}">${l}</button>`).join("");
   const svg = document.getElementById("flow-chart"), note = document.getElementById("flow-note");
   if (!TX.length) { svg.innerHTML = ""; note.textContent = "Connect a bank to see this."; return; }
-  const totals = monthTotals(), keys = lastMonths(flowRange), cur = keys[keys.length - 1];
+  // Month view: the last 12 full months and this one. Year view: that year's months.
+  const yearView = spendView === "year", now = lastMonths(1)[0];
+  const totals = monthTotals(), cur = now;
+  const keys = yearView ? Array.from({ length: 12 }, (_, i) => `${spendYear}-${String(i + 1).padStart(2, "0")}`).filter(k => k <= now) : lastMonths(13);
   const data = keys.map(k => ({ k, ...(totals.get(k) || { in: 0, out: 0 }) }));
-  const full = data.slice(0, -1), avg = f => full.reduce((s, x) => s + x[f], 0) / Math.max(1, full.length);
-  const aIn = avg("in"), aOut = avg("out");
-  // "in − out" by category, not "saved": Overview's "Saved from your pay" is worked out from balances
-  note.innerHTML = `Average per month (last ${full.length} full months): in ${eur0.format(aIn)} · out ${eur0.format(aOut)} · in − out <span class="${cls(aIn - aOut)}">${signed0(aIn - aOut)}</span>`;
+  // "in − out" by category, not "saved": Overview's "You saved" is worked out from balances
+  if (yearView) {
+    const tIn = data.reduce((s, x) => s + x.in, 0), tOut = data.reduce((s, x) => s + x.out, 0);
+    note.innerHTML = `${spendYear}${spendYear === thisYear() ? " so far" : ""} in total: in ${eur0.format(tIn)} · out ${eur0.format(tOut)} · in − out <span class="${cls(tIn - tOut)}">${signed0(tIn - tOut)}</span>`;
+  } else {
+    const full = data.slice(0, -1), avg = f => full.reduce((s, x) => s + x[f], 0) / Math.max(1, full.length);
+    const aIn = avg("in"), aOut = avg("out");
+    note.innerHTML = `A usual month (the average of the last 12 full months): in ${eur0.format(aIn)} · out ${eur0.format(aOut)} · in − out <span class="${cls(aIn - aOut)}">${signed0(aIn - aOut)}</span>`;
+  }
   document.getElementById("flow-table").innerHTML = `<div class="table-scroll"><table class="subtable"><thead><tr><th>Month</th><th class="num">Money in</th><th class="num">Money out</th><th class="num">In − out</th></tr></thead><tbody>${
     data.slice().reverse().map(x => `<tr><td>${monthLabel(x.k, true)}${x.k === cur ? " (so far)" : ""}</td><td class="num">${eur0.format(x.in)}</td><td class="num">${eur0.format(x.out)}</td><td class="num ${cls(x.in - x.out)}">${signed0(x.in - x.out)}</td></tr>`).join("")}</tbody></table></div>`;
 
@@ -2353,18 +2398,19 @@ function renderFlow() {
     g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v ? "--grid" : "--axis"})"/>`;
     g += `<text class="tick" x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v ? (v >= 1000 ? num(v / 1000, v % 1000 ? 1 : 0) + "k €" : num(v, 0) + " €") : "0"}</text>`;
   }
-  const every = data.length > 12 ? 3 : 1;
-  const sel = catRange.startsWith("M:") ? catRange.slice(2) : null;   // the month picked by clicking a bar
+  const every = data.length > 13 ? 3 : 1;
+  const sel = yearView ? null : spendMonth;   // the month shown above (highlighted)
   data.forEach((x, i) => {
-    const cx = m.l + slot * i + slot / 2, op = sel ? (x.k === sel ? 1 : 0.3) : x.k === cur ? 0.5 : 1;
+    const cx = m.l + slot * i + slot / 2, op = x.k === cur && x.k !== sel ? 0.5 : 1;
     if (x.k === sel) g += `<rect x="${m.l + slot * i + 2}" y="${m.t}" width="${slot - 4}" height="${H - m.t - m.b}" rx="8" fill="var(--seg)"/>`;
     g += bar(cx - bw - 1, x.in, "--s1", op) + bar(cx + 1, x.out, "--s2", op);
     if (i % every === 0 || x.k === cur || x.k === sel) g += `<text class="tick" x="${cx}" y="${H - m.b + 18}" text-anchor="middle"${x.k === sel ? ' style="fill:var(--text);font-weight:600"' : ""}>${x.k === cur ? "This month" : monthLabel(x.k)}</text>`;
-    g += `<rect class="flow-hit" data-i="${i}" x="${m.l + slot * i}" y="${m.t}" width="${slot}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer" tabindex="0" role="button" aria-pressed="${x.k === sel}" aria-label="${monthLabel(x.k, true)}: in ${eur0.format(x.in)}, out ${eur0.format(x.out)}. Show this month's categories"/>`;
+    g += `<rect class="flow-hit" data-i="${i}" x="${m.l + slot * i}" y="${m.t}" width="${slot}" height="${H - m.t - m.b}" fill="transparent" style="cursor:pointer" tabindex="0" role="button" aria-pressed="${x.k === sel}" aria-label="${monthLabel(x.k, true)}: in ${eur0.format(x.in)}, out ${eur0.format(x.out)}. Look at this month"/>`;
   });
   svg.innerHTML = g;
-  svg.onclick = e => { const hit = e.target.closest(".flow-hit"); if (hit) selectMonth(data[+hit.dataset.i].k); };
-  svg.onkeydown = e => { const hit = e.target.closest(".flow-hit"); if (hit && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); selectMonth(data[+hit.dataset.i].k); } };
+  const pickMonth = k => { setSpendView("month", false); selectMonth(k, true); };
+  svg.onclick = e => { const hit = e.target.closest(".flow-hit"); if (hit) pickMonth(data[+hit.dataset.i].k); };
+  svg.onkeydown = e => { const hit = e.target.closest(".flow-hit"); if (hit && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickMonth(data[+hit.dataset.i].k); } };
   const tip = document.getElementById("flow-tip");
   svg.onmousemove = e => {
     const hit = e.target.closest(".flow-hit"); if (!hit) { tip.style.display = "none"; return; }
@@ -2373,7 +2419,7 @@ function renderFlow() {
       <tr><td><i class="sw" style="background:var(--s1)"></i> In</td><td>${eur.format(x.in)}</td></tr>
       <tr><td><i class="sw" style="background:var(--s2)"></i> Out</td><td>${eur.format(x.out)}</td></tr>
       <tr><td>In − out</td><td class="${cls(saved)}">${signed(saved)}</td></tr></table>
-      <div style="color:var(--muted);font-size:12px;margin-top:4px">${x.k === sel ? "Click to show all months again" : "Click to see this month's categories"}</div>`;
+      <div style="color:var(--muted);font-size:12px;margin-top:4px">${x.k === sel ? "Shown above" : "Click to look at this month above"}</div>`;
     tip.style.display = "block";
     const left = (m.l + slot * (+hit.dataset.i + 1)) * scale + 8, tw = tip.offsetWidth;
     tip.style.left = (left + tw > r.width ? (m.l + slot * +hit.dataset.i) * scale - tw - 8 : left) + "px";
@@ -2382,73 +2428,165 @@ function renderFlow() {
   svg.onmouseleave = () => { tip.style.display = "none"; };
 }
 
-// Clicking a month on "Money in vs. out" filters "Spending by category" to that month; clicking it again
-// (or the month chip) goes back to the period you had before. The month itself isn't remembered.
-let catBefore = null;
-function selectMonth(k) {
-  if (k && catRange !== "M:" + k) { if (!catRange.startsWith("M:")) catBefore = catRange; catRange = "M:" + k; }
-  else { catRange = catBefore || "3M"; catBefore = null; }
+// The Spending page shows one month at a time (spendMonth): the arrows, or a click on a month in "Money in vs. out";
+// or, with the Month / Year switch, a whole year (spendYear) compared with the year before.
+// "Usual" is always the average of the last 12 full months; for the month in progress, what you usually spend by this day.
+const addMonths = (k, n) => { const [y, mo] = k.split("-").map(Number), d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const longMonth = k => { const [y, mo] = k.split("-").map(Number); return new Date(y, mo - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" }); };
+const firstMonth = () => TX.length ? TX.reduce((a, t) => t.d < a ? t.d : a, "9999").slice(0, 7) : lastMonths(1)[0];
+const ordinal = d => d + (d % 100 >= 11 && d % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][d % 10] || "th");
+function selectMonth(k, scroll) {
+  const now = lastMonths(1)[0], first = firstMonth();
+  spendMonth = k > now ? now : k < first ? first : k;
   renderFlow(); renderCats();
-  if (catRange.startsWith("M:")) {
-    const card = document.getElementById("cats").closest(".card"), r = card.getBoundingClientRect();
-    if (r.top > innerHeight - 120) card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const card = document.getElementById("spend-card");
+  if (scroll && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+// each spending category: its total in month k, and in a usual month (counting only days 1..day when day is given)
+function spendByCat(k, day) {
+  const year = new Set(lastMonths(13).slice(0, -1)), month = {}, usual = {};
+  for (const t of TX) {
+    if (!SPEND_CATS.includes(t.cat)) continue;
+    const mk = t.d.slice(0, 7);
+    if (mk === k) month[t.cat] = (month[t.cat] || 0) - t.a;
+    if (year.has(mk) && (!day || +t.d.slice(8, 10) <= day)) usual[t.cat] = (usual[t.cat] || 0) - t.a / 12;
   }
+  return SPEND_CATS.map(cat => ({ cat, v: month[cat] || 0, usual: usual[cat] || 0 }));
 }
 
-function catPeriod() {
-  const now = new Date(), iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  if (catRange.startsWith("M:")) {
-    const [y, mo] = catRange.slice(2).split("-").map(Number), end = new Date(y, mo, 0);
-    const isNow = y === now.getFullYear() && mo === now.getMonth() + 1;
-    return { from: `${catRange.slice(2)}-01`, to: iso(isNow ? now : end), months: 1, label: monthLabel(catRange.slice(2), true) + (isNow ? " so far" : "") };
+// each spending category: its total in year y and in the year before (both only up to cutoff "MM-DD" when given)
+function spendByYear(y, cutoff) {
+  const cur = {}, prev = {};
+  for (const t of TX) {
+    if (!SPEND_CATS.includes(t.cat) || (cutoff && t.d.slice(5) > cutoff)) continue;
+    const ty = +t.d.slice(0, 4);
+    if (ty === y) cur[t.cat] = (cur[t.cat] || 0) - t.a;
+    else if (ty === y - 1) prev[t.cat] = (prev[t.cat] || 0) - t.a;
   }
-  if (catRange === "THIS") return { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(now), months: 1, label: "This month so far" };
-  if (catRange === "LAST") return { from: iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: iso(new Date(now.getFullYear(), now.getMonth(), 0)), months: 1, label: monthLabel(iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)).slice(0, 7), true) };
-  const n = catRange === "12M" ? 12 : 3;
-  return { from: iso(new Date(now.getFullYear(), now.getMonth() - n, now.getDate() + 1)), to: iso(now), months: n, label: `Last ${n} months` };
+  return SPEND_CATS.map(cat => ({ cat, v: cur[cat] || 0, usual: prev[cat] || 0 }));
+}
+// cards that come from statement files and don't reach `end` yet (their next statement isn't imported)
+function cardsBehind(end) {
+  const from = addMonths(end.slice(0, 7), -2) + "-01";
+  return bankAccounts().filter(a => a.type === "CARD" && a.source === "statement" && a.balanceDate && a.balanceDate < end && a.balanceDate >= from);
+}
+// the category rows, each with a small mark at what it's compared with; the small ones fold away
+function catRows(rows, total, usual, usualText, tick) {
+  const sum = (list, f) => list.reduce((s, x) => s + x[f], 0);
+  const list = rows.filter(x => Math.abs(x.v) >= 0.5 || x.usual >= 1).sort((a, b) => b.v - a.v || b.usual - a.usual);
+  const scale = Math.max(1, ...list.map(x => Math.max(x.v, tick ? x.usual : 0)));
+  const small = list.filter(x => Math.max(Math.abs(x.v), x.usual) < Math.max(total, usual) * 0.03);
+  const main = small.length >= 2 ? list.filter(x => !small.includes(x)) : list;
+  const row = x => `<div class="cat-row" data-review="${esc(x.cat)}" role="button" tabindex="0" aria-haspopup="dialog" title="See ${esc(x.cat)} month by month">
+      <span class="lbl-txt">${esc(x.cat)}</span>
+      <div class="cat-track"><div class="cat-bar" style="width:${Math.max(0, x.v) / scale * 100}%"></div>${tick && x.usual >= 1 ? `<i class="cat-usual" style="left:${x.usual / scale * 100}%" aria-hidden="true"></i>` : ""}</div>
+      <span class="cat-amt">${(x.v < 0 ? "−" : "") + eur0.format(Math.abs(x.v))}<small>${x.v < 0 ? "paid back · " : ""}${usualText(x)}</small></span></div>`;
+  let html = main.map(row).join("");
+  if (main !== list) html += `<details class="cat-more"><summary>Smaller categories (${small.length}) · ${eur0.format(sum(small, "v"))}</summary>${small.map(row).join("")}</details>`;
+  return list.length ? html : "";
+}
+function showBehind(end) {
+  const warn = document.getElementById("spend-warn"), behind = cardsBehind(end);
+  warn.hidden = !behind.length;
+  if (behind.length) warn.textContent = `Not complete yet: ${behind.map(a => `${accountName(a)} is only in up to ${fmtDate(a.balanceDate)}`).join(", and ")}. Import ${behind.length > 1 ? "their" : "its"} next statement to see the rest.`;
 }
 
+// A whole year at the top of Spending, compared with the year before (for this year: the same dates last year)
+function renderYear() {
+  const el = document.getElementById("cats"), head = document.getElementById("spend-head"), diffEl = document.getElementById("spend-diff");
+  const y = spendYear, isNow = y === thisYear(), firstY = +firstMonth().slice(0, 4), today = new Date().toLocaleDateString("sv-SE");
+  document.getElementById("sm-label").textContent = y + (isNow ? " so far" : "");
+  document.getElementById("sm-prev").disabled = y <= firstY;
+  document.getElementById("sm-next").disabled = y >= thisYear();
+  document.getElementById("sm-prev").setAttribute("aria-label", "Previous year");
+  document.getElementById("sm-next").setAttribute("aria-label", "Next year");
+  document.getElementById("sm-now").hidden = true;
+  document.getElementById("spend-warn").hidden = true;
+  if (!TX.length) { el.innerHTML = diffEl.innerHTML = ""; head.textContent = "Connect a bank or import a statement to see your spending."; return; }
+  showBehind(isNow ? today : `${y}-12-31`);
+  const cutoff = isNow ? today.slice(5) : "", rows = spendByYear(y, cutoff), sum = (list, f) => list.reduce((s, x) => s + x[f], 0);
+  const total = sum(rows, "v"), prev = sum(rows, "usual");
+  // a fair "a month": only the months your records cover (the first year may start part-way)
+  const start = [`${y}-01-01`, TX.reduce((a, t) => t.d < a ? t.d : a, "9999")].sort()[1], end = isNow ? today : `${y}-12-31`;
+  const months = Math.max(1, (Date.parse(end) - Date.parse(start)) / DAY_MS + 1) / 30.44;
+  const hasPrev = firstMonth() <= `${y - 1}-01` && prev >= 1, py = y - 1;
+
+  const gap = total - prev, near = Math.abs(gap) < Math.max(200, prev * 0.02);
+  const verdict = near ? `about the same as ${py}` : `<span class="${gap > 0 ? "down" : "up"}">${eur0.format(Math.abs(gap))} ${gap > 0 ? "more" : "less"} than ${py} (${gap > 0 ? "+" : "−"}${num(Math.abs(gap) / prev * 100, 0)}%)</span>`;
+  const sameDay = new Date(today).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+  head.innerHTML = `<b>${eur0.format(total)}</b> spent${isNow ? " so far" : ""} · about ${eur0.format(total / months)} a month` + (hasPrev ? ` · ${verdict}` : "") +
+    `<br><span class="period-note">${hasPrev ? (isNow ? `By ${sameDay} ${py} you had spent ${eur0.format(prev)}.` : `In ${py} you spent ${eur0.format(prev)}.`)
+      : `Your records start in ${longMonth(firstMonth())}, so there's no full year before to compare with.`}</span>`;
+
+  const diffs = hasPrev ? rows.map(x => ({ ...x, d: x.v - x.usual })).filter(x => Math.abs(x.d) >= Math.max(100, prev * 0.02)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3) : [];
+  const link = x => `<button type="button" class="link-btn" data-review="${esc(x.cat)}">${esc(x.cat)}</button> ${signed0(x.d)}`;
+  const more = diffs.filter(x => x.d > 0), less = diffs.filter(x => x.d < 0);
+  diffEl.innerHTML = !hasPrev ? "" : !diffs.length ? `No category is far from ${py}.`
+    : [more.length ? `More than ${py}: ${more.map(link).join(", ")}` : "", less.length ? `Less than ${py}: ${less.map(link).join(", ")}` : ""].filter(Boolean).join(" · ");
+
+  const html = catRows(hasPrev ? rows : rows.map(x => ({ ...x, usual: 0 })), total, hasPrev ? prev : 0,
+    x => hasPrev ? (x.usual >= 1 ? `${py}: ${eur0.format(x.usual)}` : `not in ${py}`) : `about ${eur0.format(x.v / months)} a month`, hasPrev);
+  el.innerHTML = html || `<p class="hint" style="font-size:14px">No spending this year.</p>`;
+  document.getElementById("cats-hint").textContent = (hasPrev ? `The small line on each bar is ${py}${isNow ? " up to the same date" : ""}. ` : "") + "Click a category to see it month by month.";
+}
+
+// The month at the top of Spending: a headline (vs. a usual month), what's different, and its categories
 function renderCats() {
-  document.getElementById("cat-ranges").innerHTML = [["THIS", "This month"], ["LAST", "Last month"], ["3M", "3 months"], ["12M", "12 months"]].map(([k, l]) =>
-    `<button type="button" data-cat="${k}" aria-pressed="${k === catRange}">${l}</button>`).join("") +
-    (catRange.startsWith("M:") ? `<button type="button" data-cat="CLEAR" aria-pressed="true" aria-label="Show all months again">${monthLabel(catRange.slice(2), true)} ✕</button>` : "");
-  const el = document.getElementById("cats"), note = document.getElementById("cat-note");
-  if (!TX.length) { el.innerHTML = ""; note.textContent = ""; return; }
-  // each category's total in the period (what's inside each one: its review, openReview)
-  const p = catPeriod(), sums = {};
-  for (const t of TX) if (t.d >= p.from && t.d <= p.to) sums[t.cat] = (sums[t.cat] || 0) + t.a;
-  const spend = SPEND_CATS.map(cat => ({ cat, v: -(sums[cat] || 0) })).filter(x => Math.abs(x.v) >= 0.5).sort((a, b) => b.v - a.v);
-  const totalSpend = spend.reduce((s, x) => s + x.v, 0);
-  note.innerHTML = `${p.label}: spent <b>${eur0.format(totalSpend)}</b>` + (p.months > 1 ? ` · about ${eur0.format(totalSpend / p.months)} a month` : "");
-  const maxV = Math.max(1, ...spend.map(x => x.v));
-  const row = (cat, barV, muted, extra) => `<div class="cat-row${muted ? " muted" : ""}" data-review="${esc(cat)}" role="button" tabindex="0" aria-haspopup="dialog" title="See ${esc(cat)} month by month">
-      <span class="lbl-txt">${esc(cat)}</span><div><div class="cat-bar" style="width:${Math.max(0, barV) * 100}%"></div></div>
-      <span class="cat-amt">${extra}</span></div>`;
-  let html = spend.map(x => row(x.cat, x.v / maxV, false,
-    `${(x.v < 0 ? "−" : "") + eur0.format(Math.abs(x.v))}<small>${totalSpend > 0 && x.v > 0 ? num(x.v / totalSpend * 100, 0) + "%" : x.v < 0 ? "paid back" : ""}${p.months > 1 ? ` · ${eur0.format(x.v / p.months)}/mo` : ""}</small>`)).join("");
-  if (!spend.length) html = `<p class="hint" style="font-size:14px">No spending in this period.</p>`;
-  const others = [...IN_CATS, ...SKIP_CATS].filter(cat => sums[cat]);
-  const maxO = Math.max(1, ...others.map(cat => Math.abs(sums[cat])));
-  if (others.length) {
-    html += `<div class="cat-group">Not counted as spending</div>` + others.map(cat => row(cat, Math.abs(sums[cat]) / maxO, true,
-      `${sums[cat] >= 0 ? "+" : "−"}${eur.format(Math.abs(sums[cat]))}<small>${IN_CATS.includes(cat) ? "money in" : "net moved"}</small>`)).join("");
-  }
-  el.innerHTML = html;
+  document.querySelectorAll("#sm-view [data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === spendView));
+  if (spendView === "year") return renderYear();
+  const el = document.getElementById("cats"), head = document.getElementById("spend-head"), diffEl = document.getElementById("spend-diff");
+  const now = lastMonths(1)[0], k = spendMonth, isNow = k === now;
+  document.getElementById("sm-label").textContent = longMonth(k) + (isNow ? " so far" : "");
+  document.getElementById("sm-prev").disabled = k <= firstMonth();
+  document.getElementById("sm-next").disabled = k >= now;
+  document.getElementById("sm-prev").setAttribute("aria-label", "Previous month");
+  document.getElementById("sm-next").setAttribute("aria-label", "Next month");
+  document.getElementById("sm-now").hidden = k === lastMonths(2)[0];
+  document.getElementById("cats-hint").textContent = "The small line on each bar is a usual month. Click a category to see it month by month.";
+  document.getElementById("spend-warn").hidden = true;
+  if (!TX.length) { el.innerHTML = diffEl.innerHTML = ""; head.textContent = "Connect a bank or import a statement to see your spending."; return; }
+  const [ky, km] = k.split("-").map(Number), end = isNow ? new Date().toLocaleDateString("sv-SE") : `${k}-${String(new Date(ky, km, 0).getDate()).padStart(2, "0")}`;
+  showBehind(end);
+  const day = isNow ? new Date().getDate() : 0;
+  const rows = spendByCat(k, day), sum = (list, f) => list.reduce((s, x) => s + x[f], 0);
+  const total = sum(rows, "v"), usual = sum(rows, "usual"), usualFull = isNow ? sum(spendByCat(k, 0), "usual") : usual;
+
+  // the headline: spent, and how that compares with a usual month (by this day, for the month in progress)
+  const gap = total - usual, near = Math.abs(gap) < Math.max(50, usual * 0.1);
+  const verdict = near ? "about the same as usual" : `<span class="${gap > 0 ? "down" : "up"}">${eur0.format(Math.abs(gap))} ${gap > 0 ? "more" : "less"} than usual</span>`;
+  head.innerHTML = `<b>${eur0.format(total)}</b> spent${isNow ? " so far" : ""}` + (usual < 1 ? "" : ` · ${verdict}<br><span class="period-note">${isNow
+    ? `By the ${ordinal(day)} you usually have spent about ${eur0.format(usual)}; a whole usual month is ${eur0.format(usualFull)}.`
+    : `A usual month is ${eur0.format(usual)} (the average of the last 12 full months).`}</span>`);
+
+  // what's different: the categories furthest from usual
+  const diffs = rows.map(x => ({ ...x, d: x.v - x.usual })).filter(x => Math.abs(x.d) >= Math.max(30, usual * 0.03))
+    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
+  const link = x => `<button type="button" class="link-btn" data-review="${esc(x.cat)}">${esc(x.cat)}</button> ${signed0(x.d)}`;
+  const more = diffs.filter(x => x.d > 0), less = diffs.filter(x => x.d < 0);
+  diffEl.innerHTML = usual < 1 ? "" : !diffs.length ? "No category is far from usual."
+    : [more.length ? `More than usual: ${more.map(link).join(", ")}` : "", less.length ? `Less than usual: ${less.map(link).join(", ")}` : ""].filter(Boolean).join(" · ");
+
+  // the categories, each with a small mark at its usual amount
+  el.innerHTML = catRows(rows, total, usual, x => x.usual >= 1 ? "usual " + eur0.format(x.usual) : "not usual", true) || `<p class="hint" style="font-size:14px">No spending this month.</p>`;
 }
 
-document.getElementById("flow-ranges").addEventListener("click", e => {
-  const b = e.target.closest("button[data-flow]"); if (!b) return;
-  flowRange = +b.dataset.flow; try { localStorage.setItem(STORE_KEY + "-flow", flowRange); } catch (err) {}
-  renderFlow();
-});
-document.getElementById("cat-ranges").addEventListener("click", e => {
-  const b = e.target.closest("button[data-cat]"); if (!b) return;
-  if (b.dataset.cat === "CLEAR") return selectMonth(null);
-  const hadMonth = catRange.startsWith("M:");
-  catRange = b.dataset.cat; catBefore = null; try { localStorage.setItem(STORE_KEY + "-cat", catRange); } catch (err) {}
-  renderCats();
-  if (hadMonth) renderFlow();   // un-highlight the month
-});
+// Month / Year: switching keeps you around the same time (the year of the month shown, or that year's last month)
+function setSpendView(v, render = true) {
+  if (v === spendView) return;
+  if (v === "year") spendYear = +spendMonth.slice(0, 4);
+  else if (+spendMonth.slice(0, 4) !== spendYear) spendMonth = spendYear === thisYear() ? lastMonths(2)[0] : `${spendYear}-12`;
+  spendView = v;
+  if (render) { renderFlow(); renderCats(); }
+}
+function stepSpend(n) {
+  if (spendView === "year") { spendYear = Math.min(thisYear(), Math.max(+firstMonth().slice(0, 4), spendYear + n)); renderFlow(); renderCats(); }
+  else selectMonth(addMonths(spendMonth, n));
+}
+document.getElementById("sm-view").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) setSpendView(b.dataset.view); });
+document.getElementById("sm-prev").addEventListener("click", () => stepSpend(-1));
+document.getElementById("sm-next").addEventListener("click", () => stepSpend(1));
+document.getElementById("sm-now").addEventListener("click", () => selectMonth(lastMonths(2)[0]));
+document.getElementById("spend-diff").addEventListener("click", e => { const b = e.target.closest("[data-review]"); if (b) openReview(b.dataset.review); });
 const cats = document.getElementById("cats");
 cats.addEventListener("click", e => { const r = e.target.closest(".cat-row"); if (r) openReview(r.dataset.review); });
 cats.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("cat-row")) { e.preventDefault(); e.target.click(); } });
@@ -2456,7 +2594,10 @@ cats.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ")
 // ---- A category, month by month: how this month compares with a usual one, what made the difference, what's inside ----
 let rv = null;   // { cat, months, sel }
 function openReview(cat) {
-  rv = { cat, months: 12, sel: catRange.startsWith("M:") ? catRange.slice(2) : null };
+  // from the Year view: that year's last month (or last month, for this year)
+  const sel = spendView === "year" ? (spendYear === thisYear() ? lastMonths(2)[0] : `${spendYear}-12`) : spendMonth;
+  const back = (k => { const [y, m] = k.split("-").map(Number), d = new Date(); return (d.getFullYear() - y) * 12 + d.getMonth() + 1 - m + 1; })(sel);   // months from sel up to now
+  rv = { cat, months: back <= 12 ? 12 : back <= 24 ? 24 : back, sel };
   renderReview();
   openSheet("dlg-review");
 }
@@ -2877,7 +3018,54 @@ function fillSettings() {
       <td><input name="rate${i}" inputmode="decimal" value="${num(rate * 100, rate * 100 % 1 ? 1 : 0)}" style="margin:0"></td></tr>`).join("");
   renderProfiles();
   loadVersions();
+  loadCloudBackup();
 }
+// ---- Encrypted weekly backup to OneDrive (backup.ps1, through the helper) ----
+async function loadCloudBackup() {
+  const el = document.getElementById("cloud-backup");
+  document.getElementById("cloud-msg").textContent = "";
+  if (DEMO) { el.innerHTML = `<p class="hint" style="margin:0">In the app, you turn on encrypted weekly backups to OneDrive here.</p>`; return; }
+  let st;
+  try { st = await (await hfetch(HELPER + "/backup-status")).json(); }
+  catch (err) { el.innerHTML = `<p class="hint" style="margin:0">Available when the app is opened from its icon.</p>`; return; }
+  if (!st.folder) { el.innerHTML = `<p class="hint" style="margin:0">OneDrive isn't signed in on this computer with a personal Microsoft account, so a backup wouldn't leave this PC. Sign in to OneDrive (search “OneDrive” in the Start menu), then close Keel, open it again from its icon and come back here.</p>`; return; }
+  if (!st.on) {
+    el.innerHTML = `<form class="form" id="cloud-form" autocomplete="off">
+      <label>Backup password<input type="password" name="pw" autocomplete="new-password" minlength="8" required></label>
+      <label>The same again<input type="password" name="pw2" autocomplete="new-password" minlength="8" required></label>
+      <label class="full" style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" name="kept" required style="width:auto;margin:3px 0 0">
+        <span>I've saved this password somewhere safe, like a password manager. Without it, the backups can't be opened, not even by me.</span></label>
+      <div class="full"><button class="primary" type="submit">Turn On Backups</button></div></form>`;
+    return;
+  }
+  const last = st.last ? `Last backup: ${fmtDate(st.last.slice(0, 10))} ${st.last.slice(11, 16)}${st.kept ? ` · ${num(st.kept, 0)} kept` : ""}` : "No backup yet";
+  el.innerHTML = `<p style="margin:0 0 8px;font-size:14px">${last}${typeof st.error === "string" && st.error ? `<br><span class="down">The last try didn't work: ${esc(st.error)}</span>` : ""}</p>
+    <div class="toolbar" style="flex-wrap:wrap"><button type="button" id="cloud-now">Back Up Now</button><button type="button" class="link-btn" id="cloud-off">Turn Off</button></div>`;
+}
+document.getElementById("cloud-backup").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.pw.value !== f.pw2.value) return say("cloud-msg", "The two passwords aren't the same.", false);
+  if (f.pw.value.length < 8) return say("cloud-msg", "Please use at least 8 characters.", false);
+  const btn = f.querySelector("[type=submit]"); btn.disabled = true; say("cloud-msg", "Making the first backup…", true);
+  try {
+    const pw = f.pw.value; f.reset();
+    await postHelper("/backup-setup", { password: pw });
+    await loadCloudBackup(); say("cloud-msg", "Backups are on. The first one is in OneDrive.", true);
+  } catch (err) { btn.disabled = false; say("cloud-msg", err instanceof HelperDown ? "The app's helper isn't running. Close Keel and open it again from its icon." : "Couldn't turn them on: " + err.message, false); }
+});
+document.getElementById("cloud-backup").addEventListener("click", async e => {
+  if (e.target.id === "cloud-now") {
+    e.target.disabled = true; say("cloud-msg", "Backing up…", true);
+    try { await postHelper("/backup-now", {}); await loadCloudBackup(); say("cloud-msg", "Backed up to OneDrive.", true); }
+    catch (err) { e.target.disabled = false; say("cloud-msg", err instanceof HelperDown ? "The app's helper isn't running. Close Keel and open it again from its icon." : "Couldn't back up: " + err.message, false); }
+  }
+  if (e.target.id === "cloud-off") {
+    if (!confirm("Turn off the weekly backups? The backups already in OneDrive stay there, and the password is forgotten on this computer.")) return;
+    try { await postHelper("/backup-off", {}); await loadCloudBackup(); say("cloud-msg", "Backups are off.", true); }
+    catch (err) { say("cloud-msg", "Couldn't turn them off: " + err.message, false); }
+  }
+});
 function renderProfiles() {
   const list = state.importProfiles;
   document.getElementById("profiles-list").innerHTML = list.length ? list.map(p => `<div class="acct-row"><div class="name">${esc(p.label || "A bank's file")}
